@@ -1,0 +1,38 @@
+# Videos (not in the repo for now; the raw clips are also over GitHub's 100 MB file limit)
+Videos/
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.rar
+
+# Course report: kept on the PC only
+Project_Report/
+
+# Node packages (restore with: npm install)
+node_modules/
+
+# Old copies of scripts, replaced by git history
+*.backup_*
+*.before_trim.js
+
+# Proteus backups and per-user window layout
+Project Backups/
+*.workspace
+*.SDF
+
+# Arduino build output (the .hex files stay: Proteus runs them)
+*.elf
+*.eep
+*.with_bootloader.*
+
+# Blender backups and Python cache
+*.blend1
+*.blend2
+__pycache__/
+
+# Office lock files and system files
+~$*
+Thumbs.db
+desktop.ini
+.DS_Store

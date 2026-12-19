@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmartStick Product Page</title>
+<meta name="claude:search" content="A product page for a smart white cane, with a 3D model that turns slowly and takes itself apart into labelled sections. Tabs fly the camera to each part (handle, ultrasonic sensors, control box, battery, LED torch, tip sensors, shaft) and show two lines about it, beside four spec cards. A Play mode loops a 25-second tour for screen recording, and a tall 1080x1920 version is made for Reels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product page: calm, exact, nothing extra
+   IDEA a maker's catalogue page: the object on white, its parts called out like a teardown sheet
+   PICTURE the live 3D stick, turning slowly, that pulls out each part and takes itself apart
+   COLOUR pure white ground, near-black ink, cool grey surfaces, cane red as the one accent
+   TYPE Space Grotesk 600 for the name and numbers, Inter for text
+   LAYOUT laptop: name and actions on top, tabs, model wide on the left, part text and 4 spec cards on the right; phone: name, model, part text, tabs, actions, cards */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1012);--ink:light-dark(#111214,#f1f2f4);--mute:light-dark(#5b5f66,#a3a8af);--line:light-dark(#e2e4e7,#2b2e34);--card:light-dark(#f4f5f6,#17191d);--acc:light-dark(#d7262e,#ff535b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.card b{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.02em}
+#page{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"name acts" "tabs tabs" "view cap" "view cards";grid-template-rows:auto auto auto 1fr;column-gap:28px;max-width:1440px;margin:0 auto;padding:clamp(18px,3vw,34px) max(3vw,16px) 28px}
+.name{grid-area:name}
+.brand{margin:0 0 6px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;color:var(--mute)}
+.mark{width:12px;height:12px;border-radius:3px;background:var(--acc);flex:none}
+h1{margin:0;font-size:clamp(30px,4.2vw,48px);line-height:1.05;text-wrap:balance}
+.sub{margin:8px 0 0;color:var(--mute);max-width:60ch}
+.acts{grid-area:acts;display:flex;flex-wrap:wrap;justify-content:flex-end;align-self:end;gap:8px}
+.btn{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn:focus-visible,.tab:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tabs{grid-area:tabs;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:18px 0 4px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
+.tab:hover{background:color-mix(in srgb,var(--card),var(--ink) 8%)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.slot{grid-area:view;position:relative}
+#view{position:relative;height:clamp(440px,calc(100svh - 236px),880px);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#view canvas:active{cursor:grabbing}
+#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#lines line{stroke:var(--ink);stroke-width:1}
+#lines circle{fill:var(--acc)}
+#tags{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;left:0;top:0;padding:3px 11px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:13px;font-weight:500;white-space:nowrap;opacity:0}
+#msg{position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;color:var(--mute);font-size:15px;pointer-events:none}
+#cap{grid-area:cap;padding:16px 0 14px;min-height:150px}
+#cap h2,#rcap h2{margin:0 0 6px;font-size:24px;line-height:1.1}
+#cap p{margin:0 0 4px;color:var(--mute);font-size:15px;line-height:1.45}
+#cap .hint{margin-top:8px;font-size:13px}
+.cards{grid-area:cards;display:grid;gap:8px;align-content:start}
+.card{background:var(--card);border-radius:16px;padding:13px 16px}
+.card b{display:block;font-size:clamp(26px,2.3vw,32px);line-height:1;white-space:nowrap}
+.card h3{margin:6px 0 1px;font:600 15px Inter,system-ui,sans-serif}
+.card p{margin:0;color:var(--mute);font-size:13px;line-height:1.4}
+.src{margin:2px 2px 0;color:var(--mute);font-size:13px}
+@media(max-width:900px){#page{grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "view" "cap" "tabs" "acts" "cards";grid-template-rows:none}#view{height:clamp(380px,64svh,640px)}#cap{min-height:0;padding:12px 0 4px}.acts{justify-content:flex-start;padding-top:12px}.tabs{padding-top:8px}.cards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));padding-top:18px}.cards .src{grid-column:1/-1}}
+@media(max-width:600px){.acts .btn{flex:1 1 auto}#cap h2{font-size:20px}}
+#reel{position:fixed;inset:0;background:var(--bg);overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;display:flex;flex-direction:column;background:var(--bg);transform-origin:50% 50%;transform:translate(-50%,-50%) scale(.3)}
+.rhead{padding:120px 80px 0}
+.rhead .brand{font-size:34px;gap:14px;margin-bottom:12px}
+.rhead .mark{width:26px;height:26px;border-radius:6px}
+.rhead h1{font-size:90px;line-height:1.02}
+.rcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:44px 80px 0}
+.rcards .card{border-radius:24px;padding:24px 22px}
+.rcards .card b{font-size:54px}
+.rcards .card h3{font-size:24px;line-height:1.2;margin-top:12px}
+.rcards .card p{display:none}
+#slotReel{flex:1;position:relative}
+#slotReel #view{position:absolute;inset:0;height:auto}
+#rcap{padding:0 80px;min-height:200px}
+#rcap h2{font-size:58px;margin-bottom:10px}
+#rcap p{margin:0;font-size:32px;line-height:1.35;color:var(--mute)}
+.rbar{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;padding:26px 80px 240px}
+.rbar i{height:8px;border-radius:4px;background:var(--line)}
+.rbar i.on{background:var(--acc)}
+.racts{position:absolute;right:48px;top:48px;display:flex;gap:12px}
+.racts .btn{font-size:28px;min-height:76px;padding:0 32px}
+#view.reel .tag{font-size:26px;padding:6px 20px;border-width:2px}
+#view.reel #lines line{stroke-width:2}
+body.playing,body.playing *{cursor:none!important}
+body.playing .acts,body.playing .racts{visibility:hidden}
+body.playing .tabs{pointer-events:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="page">
+  <div class="name">
+    <p class="brand"><span class="mark"></span>SmartStick</p>
+    <h1>Smart Assistive Walking Stick</h1>
+    <p class="sub">A white cane with an Arduino inside that feels obstacles at head, ground and tip height and tells your hand through the grip.</p>
+  </div>
+  <div class="acts">
+    <button class="btn pri" id="apart" type="button">Take it apart</button>
+    <button class="btn" id="play" type="button" title="Plays a 25-second loop. Press Esc or click to stop.">Play</button>
+    <button class="btn" id="reelBtn" type="button" title="Tall 1080 x 1920 version for Reels">Reels</button>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Parts of the stick"></nav>
+  <div class="slot" id="slotPage">
+    <div id="view">
+      <svg id="lines" aria-hidden="true"></svg>
+      <div id="tags" aria-hidden="true"></div>
+      <div id="msg">Loading the 3D model…</div>
+    </div>
+  </div>
+  <section id="cap" aria-live="polite">
+    <h2>The whole stick</h2>
+    <p class="l">Sensors at head, ground and tip height all report to one Arduino Uno.</p>
+    <p class="l">Two motors in the grip tell your hand how close things are.</p>
+    <p class="hint">Drag to turn, scroll to zoom, click a part.</p>
+  </section>
+  <aside class="cards" aria-label="Specifications"><div id="cardList" style="display:contents"></div><p class="src">All figures come from the settings in SmartStick.ino.</p></aside>
+</div>
+
+<div id="reel" hidden>
+  <div id="stage">
+    <div class="rhead">
+      <p class="brand"><span class="mark"></span>SmartStick</p>
+      <h1>Smart Assistive Walking Stick</h1>
+    </div>
+    <div class="rcards" id="rcards"></div>
+    <div class="slot" id="slotReel"></div>
+    <section id="rcap">
+      <h2>The whole stick</h2>
+      <p class="l">Sensors at head, ground and tip height all report to one Arduino Uno.</p>
+      <p class="l">Two motors in the grip tell your hand how close things are.</p>
+    </section>
+    <div class="rbar" id="rbar"></div>
+    <div class="racts"><button class="btn" id="rback" type="button">Back to page</button><button class="btn pri" id="rplay" type="button">Play</button></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+/* Sections of the Blender model. Coordinates are Blender millimetres: +Z up, +Y front, +X the user's right.
+   c = centre, dir = take-apart move, az/phi = camera angles (deg) for its tab, r = camera distance (mm). */
+const SECS = [
+  {id:"handle", name:"Handle", c:[0,-35,940], dir:[0,-30,135], az:-60, phi:72, r:400,
+   l1:"Touch pad on top: three taps for standby, hold 2 s for silent mode, 5 s for SOS.",
+   l2:"The toggle button on top cancels alarms; two vibration motors inside the grip buzz on D5."},
+  {id:"upper", name:"Head-level sensor", c:[0,34,860], dir:[0,125,45], az:-32, phi:80, r:300,
+   l1:"HC-SR04 ultrasonic tilted 15° up, on Trig D7 and Echo D8.",
+   l2:"Warns from 120 cm with double pulses that speed up as you get closer."},
+  {id:"box", name:"Control box", c:[41,0,700], dir:[150,0,25], az:-72, phi:82, r:500,
+   l1:"Arduino Uno and a half-size breadboard behind a clear acrylic lid.",
+   l2:"Tilt switch for the fall alarm inside; light sensor and buzzer on top."},
+  {id:"battery", name:"Battery", c:[-31,0,648], dir:[-145,0,0], az:68, phi:80, r:340,
+   l1:"One 9 V alkaline battery wired to the Uno’s VIN pin.",
+   l2:"The Uno’s regulator turns it into the 5 V rail for every sensor."},
+  {id:"torch", name:"LED torch", c:[0,32,558], dir:[0,125,-10], az:-26, phi:86, r:260,
+   l1:"1 W LED module on D9, pointed 20° down at the path.",
+   l2:"Switches on by itself in the dark (light sensor on A1) at 60 % power."},
+  {id:"lower", name:"Ground sensor", c:[0,34,300], dir:[0,125,-15], az:-30, phi:86, r:300,
+   l1:"Second HC-SR04 tilted 25° down, on Trig D10 and Echo D11.",
+   l2:"Warns from 80 cm with single pulses; from 35 cm the buzz is constant."},
+  {id:"tip", name:"Tip sensors", c:[0,20,70], dir:[0,110,25], az:-36, phi:70, r:390,
+   l1:"IR sensor on D12 sees a step or kerb right in front of the tip.",
+   l2:"Water sensor on A0 at the tip: three quick beeps in a puddle."},
+  {id:"shaft", name:"Cane shaft", c:[0,0,450], dir:[0,-70,0], az:-20, phi:82, r:0,
+   l1:"White cane with a red reflective band and a clamp for every module.",
+   l2:"One cable bundle runs along it up to the control box."}
+];
+const SPECS = [
+  {v:"120 cm", t:"Head-level warning", n:"Upper ultrasonic, tilted 15° up"},
+  {v:"80 cm", t:"Ground warning", n:"Constant buzz from 35 cm"},
+  {v:"9 V", t:"Power", n:"Alkaline battery on the Uno VIN pin"},
+  {v:"2 s", t:"Fall alarm", n:"Flat for 2 s: warning, alarm 10 s later"}
+];
+const CAP = {
+  idle: ["The whole stick", "Sensors at head, ground and tip height all report to one Arduino Uno.", "Two motors in the grip tell your hand how close things are."],
+  apart: ["Taken apart", "Eight sections, each with one job.", "All of it runs on one 9 V battery."]
+};
+const tabsEl = $("#tabs");
+tabsEl.innerHTML = SECS.map((s, i) => `<button class="tab" role="tab" type="button" id="tab-${s.id}" data-i="${i}" aria-selected="false">${s.name}</button>`).join("");
+const cardHtml = SPECS.map(c => `<div class="card"><b>${c.v}</b><h3>${c.t}</h3><p>${c.n}</p></div>`).join("");
+$("#cardList").innerHTML = cardHtml;
+$("#rcards").innerHTML = cardHtml;
+$("#rbar").innerHTML = SECS.map(() => "<i></i>").join("");
+const view = $("#view"), svg = $("#lines"), tagBox = $("#tags"), msg = $("#msg");
+/* parts inside the handle: they come out of the grip when the handle is pulled out (Blender mm, relative to the handle) */
+const HSUB = [
+  {name: "Touch sensor", c: [0, 18, 954], dir: [0, 24, 50]},
+  {name: "Toggle button", c: [0, -65, 958], dir: [0, -14, 52]},
+  {name: "Vibration motor 1", c: [0, -30, 928], dir: [0, 30, -50]},
+  {name: "Vibration motor 2", c: [0, -80, 928], dir: [0, -30, -50]}
+];
+const TAGS = SECS.map((s, i) => ({name: s.name, s, si: i, side: 0, w: 0})).concat(HSUB.map(hp => ({name: hp.name, h: hp, sub: true, side: 0, w: 0})));
+tagBox.innerHTML = TAGS.map(t => `<span class="tag">${t.name}</span>`).join("");
+svg.innerHTML = TAGS.map(() => '<g style="opacity:0"><line/><circle r="3"/></g>').join("");
+const tags = [...tagBox.children], marks = [...svg.children];
+
+let focus = -1, apart = false, playing = false, mode = "page";
+function caption() {
+  const s = focus >= 0 ? [SECS[focus].name, SECS[focus].l1, SECS[focus].l2] : (apart ? CAP.apart : CAP.idle);
+  for (const id of ["cap", "rcap"]) {
+    const el = document.getElementById(id), ps = el.querySelectorAll("p.l");
+    el.querySelector("h2").textContent = s[0];
+    ps[0].textContent = s[1];
+    ps[1].textContent = s[2];
+  }
+  [...tabsEl.children].forEach((b, i) => b.setAttribute("aria-selected", i === focus ? "true" : "false"));
+  [...$("#rbar").children].forEach((b, i) => b.classList.toggle("on", focus >= 0 ? i <= focus : apart));
+  $("#apart").textContent = apart ? "Put it back" : "Take it apart";
+}
+
+if (!window.THREE || !THREE.OrbitControls) { msg.textContent = "The 3D model needs cdn.jsdelivr.net to load."; return; }
+const T = THREE, D = Math.PI / 180;
+const renderer = new T.WebGLRenderer({antialias: true, alpha: true});
+renderer.outputEncoding = T.sRGBEncoding;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFShadowMap;
+renderer.setClearColor(0x000000, 0);
+view.prepend(renderer.domElement);
+const scene = new T.Scene();
+if (T.RoomEnvironment) { const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(new T.RoomEnvironment(), 0.04).texture; }
+const camera = new T.PerspectiveCamera(30, 1, 20, 20000);
+const controls = new T.OrbitControls(camera, renderer.domElement);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+Object.assign(controls, {enableDamping: true, dampingFactor: .08, enablePan: false, minDistance: 140, maxDistance: 4200, rotateSpeed: .7, autoRotate: !reduce.matches, autoRotateSpeed: .8, maxPolarAngle: Math.PI * .56});
+
+scene.add(new T.HemisphereLight(0xffffff, 0x8f959c, .32));
+const key = new T.DirectionalLight(0xffffff, 1.35);
+key.position.set(-900, 2300, 1300);
+key.target.position.set(0, 450, 0);
+key.castShadow = true;
+Object.assign(key.shadow.camera, {left: -900, right: 900, top: 900, bottom: -900, near: 500, far: 6000});
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.bias = -0.0004;
+key.shadow.normalBias = .6;
+key.shadow.radius = 12;
+scene.add(key, key.target);
+const fill = new T.DirectionalLight(0xffffff, .35);
+fill.position.set(1100, 900, -800);
+scene.add(fill);
+const floor = new T.Mesh(new T.PlaneGeometry(8000, 8000), new T.ShadowMaterial({opacity: .16}));
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+/* Materials: the Blender model's linear colours */
+const C = (r, g, b) => new T.Color().setRGB(r, g, b);
+const std = (c, o) => new T.MeshStandardMaterial(Object.assign({color: C(c[0], c[1], c[2]), roughness: .5, metalness: 0}, o || {}));
+const phys = (c, o) => new T.MeshPhysicalMaterial(Object.assign({color: C(c[0], c[1], c[2]), roughness: .3}, o || {}));
+const M = {
+  cane: phys([.92, .92, .9], {roughness: .25, clearcoat: .3}), red: phys([.75, .02, .02], {clearcoat: .4}),
+  rubber: std([.02, .02, .022], {roughness: .85}), grip: std([.04, .04, .045], {roughness: .7}),
+  dark: std([.07, .075, .08], {roughness: .45}), darkD: std([.07, .075, .08], {roughness: .45, side: T.DoubleSide}),
+  gray: std([.28, .29, .3]), blue: std([0, .16, .42], {roughness: .35}), uno: std([0, .33, .45], {roughness: .35}),
+  pcbred: std([.55, .03, .03], {roughness: .35}), green: std([.02, .18, .12], {roughness: .35}),
+  silver: std([.8, .8, .82], {metalness: 1, roughness: .22}), chrome: std([.95, .95, .95], {metalness: 1, roughness: .05, side: T.DoubleSide}),
+  gold: std([.95, .7, .3], {metalness: 1, roughness: .25}), brass: std([.8, .6, .3], {metalness: 1, roughness: .35}),
+  mesh: std([.12, .12, .12], {metalness: .6, roughness: .6}), chip: std([.015, .015, .015], {roughness: .4}),
+  bb: std([.88, .88, .85], {roughness: .6}), hole: std([.05, .05, .05], {roughness: .9}),
+  railR: std([.8, .05, .05]), railB: std([.05, .15, .8]), pot: std([.05, .3, .85], {roughness: .4}),
+  white: std([.95, .95, .95], {roughness: .4}), res: std([.82, .72, .52]), copper: std([.85, .5, .3], {metalness: 1, roughness: .3}),
+  clear: phys([.8, .85, 1], {roughness: .05, transparent: true, opacity: .45}),
+  acrylic: phys([.85, .92, 1], {roughness: .03, transparent: true, opacity: .14, depthWrite: false}),
+  emit: std([1, .95, .75], {emissive: C(1, .95, .8), emissiveIntensity: 2}),
+  ldr: std([.72, .22, .1], {roughness: .35}), ldrFace: std([.9, .82, .64], {roughness: .45}),
+  term: std([.08, .42, .72], {roughness: .4}), cap: std([.12, .55, .95], {roughness: .35}),
+  batt: std([.03, .1, .4], {roughness: .35}), battTop: std([.7, .7, .72], {metalness: 1, roughness: .3}),
+  water: phys([.25, .45, .65], {roughness: .03, transparent: true, opacity: .55, depthWrite: false})
+};
+const WM = {};
+for (const [k, v] of Object.entries({red: [.8, .04, .03], black: [.015, .015, .015], yellow: [.95, .75, .05], green: [.05, .55, .12], blue: [.04, .2, .85], orange: [.95, .38, .02], white: [.9, .9, .9], brown: [.35, .18, .06], purple: [.45, .1, .7]}))
+  WM[k] = std(v, {roughness: .4});
+/* the room reflection lights metals; plastics take most of their light from the key, so the white cane keeps its shading on a white page */
+for (const m of Object.values(M).concat(Object.values(WM))) m.envMapIntensity = m.metalness > .5 ? .6 : .35;
+M.red.color = C(.6, .015, .015);
+Object.assign(M.acrylic, {opacity: .24, clearcoat: 1, envMapIntensity: 1.6});
+Object.assign(M.water, {color: C(.12, .26, .42), opacity: .45});
+M.grip.transparent = true;
+
+/* Geometry helpers: every part is built from boxes, cylinders, spheres and tori in code */
+const V = a => new T.Vector3(a[0], a[1], a[2]);
+function add(p, geo, m, pos, rot, scl) {
+  const me = new T.Mesh(geo, typeof m === "string" ? M[m] : m);
+  if (pos) me.position.set(pos[0], pos[1], pos[2]);
+  if (rot) me.rotation.set(rot[0], rot[1], rot[2]);
+  if (scl) me.scale.set(scl[0], scl[1], scl[2]);
+  me.castShadow = me.receiveShadow = true;
+  p.add(me);
+  return me;
+}
+const box = (p, s, pos, m) => add(p, new T.BoxGeometry(s[0], s[1], s[2]), m, pos);
+function cyl(p, r, h, pos, m, ax, r2, open, seg) {
+  const g = new T.CylinderGeometry(r2 == null ? r : r2, r, h, seg || 32, 1, !!open);
+  if (!ax || ax === "Z") g.rotateX(Math.PI / 2); else if (ax === "X") g.rotateZ(-Math.PI / 2);
+  return add(p, g, m, pos);
+}
+const sph = (p, r, pos, m, scl) => add(p, new T.SphereGeometry(r, 32, 16), m, pos, null, scl);
+const tor = (p, R, r, pos, m, rot) => add(p, new T.TorusGeometry(R, r, 10, 48), m, pos, rot);
+function frame(p, o, xa, ya) {
+  const x = V(xa).normalize(), y = V(ya);
+  y.sub(x.clone().multiplyScalar(y.dot(x))).normalize();
+  const z = new T.Vector3().crossVectors(x, y), g = new T.Group();
+  g.matrixAutoUpdate = false;
+  g.matrix.makeBasis(x, y, z).setPosition(o[0], o[1], o[2]);
+  p.add(g);
+  return g;
+}
+const front = (p, z, t, d) => frame(p, [0, d, z], [1, 0, 0], [0, Math.cos(t * D), Math.sin(t * D)]);
+const W = (f, l) => V(l).applyMatrix4(f.matrix).toArray();
+
+/* Blender space (+Z up) inside a three.js scene (+Y up); units are millimetres */
+const root = new T.Group();
+root.matrixAutoUpdate = false;
+root.matrix.set(-1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1);
+scene.add(root);
+const G = {};
+SECS.forEach((s, i) => { s.g = new T.Group(); s.g.userData.si = i; s.v = 0; s.tw = null; s.side = 0; s.w = 0; root.add(s.g); G[s.id] = s.g; });
+cyl(root, 110, 8, [0, 45, 4], "water", "Z", null, false, 64).castShadow = false;
+
+/* Cane shaft, red band, sensor collars */
+cyl(G.shaft, 12.5, 885, [0, 0, 477.5], "cane", "Z", null, false, 48);
+cyl(G.shaft, 12.8, 100, [0, 0, 450], "red", "Z", null, false, 48);
+for (const z of [860, 770, 670, 630, 560, 300, 170, 57]) cyl(G.shaft, 15.8, 12, [0, 0, z], "gray", "Z", null, false, 48);
+
+/* Handle: offset grip, touch pad, latching cancel button, two vibration motors */
+const GZ = 935, GR = 17;
+cyl(G.handle, 13.6, 14, [0, 0, 911], "silver", "Z", null, false, 48);
+cyl(G.handle, GR, 140, [0, -35, GZ], "grip", "Y", null, false, 48);
+sph(G.handle, GR, [0, 35, GZ], "grip", [1, .6, 1]);
+sph(G.handle, GR, [0, -105, GZ], "grip", [1, .8, 1]);
+for (const y of [-46, -55, -92, -99]) tor(G.handle, GR, 1.1, [0, y, GZ], "grip", [Math.PI / 2, 0, 0]);
+HSUB.forEach(hp => { hp.g = new T.Group(); G.handle.add(hp.g); });
+const touch = frame(HSUB[0].g, [0, 18, GZ + GR + .3], [1, 0, 0], [0, 1, 0]);
+box(touch, [11, 15, 1.6], [0, 0, .8], "pcbred");
+cyl(touch, 4.6, .12, [0, 2, 1.66], "copper");
+tor(touch, 4.6, .25, [0, 2, 1.7], "white");
+box(touch, [2.9, 1.6, 1], [0, -4.2, 2.1], "chip");
+box(touch, [7.6, 2.5, 1.6], [0, -6.5, .8], "chip");
+const btn = frame(HSUB[1].g, [0, -65, GZ + GR - .5], [1, 0, 0], [0, 1, 0]);
+box(btn, [9.5, 9.5, 1.2], [0, 0, .3], "dark");
+box(btn, [7, 7, 3], [0, 0, 2.4], "chip");
+box(btn, [7, 7, 4.2], [0, 0, 6], "white");
+box(btn, [3.2, 3.2, 2.6], [0, 0, 9.4], "cap");
+box(btn, [4.6, 2, 1.4], [0, 0, 9.9], "cap");
+box(btn, [2.2, 2.2, 1.8], [0, 0, 11.6], "cap");
+/* cylinder vibration motors (can, end cap, shaft, half-moon weight) lying along the grip, inside it */
+const motors = [-30, -80].map((y, k) => {
+  const f = frame(HSUB[2 + k].g, [0, y, GZ - GR], [1, 0, 0], [0, -1, 0]);
+  cyl(f, 3.5, 14, [0, 0, -10], "silver", "Y", null, false, 32);
+  cyl(f, 3.56, 1.6, [0, -6.4, -10], "chip", "Y", null, false, 32);
+  cyl(f, .45, 3.2, [0, 8.6, -10], "silver", "Y", null, false, 12);
+  add(f, new T.CylinderGeometry(3.2, 3.2, 2.6, 24, 1, false, 0, Math.PI), "brass", [0, 10.6, -10]);
+  return f;
+});
+
+/* HC-SR04 ultrasonic modules on brackets */
+const PIN4 = [-3.81, -1.27, 1.27, 3.81], PIN3 = [-2.54, 0, 2.54];
+function hcsr(g, z, tilt, pcb) {
+  const f = front(g, z, tilt, 24.5);
+  box(f, [45, 1.6, 20], [0, .8, 0], pcb);
+  for (const x of [-13, 13]) { cyl(f, 8, 12, [x, 7.6, 0], "silver", "Y"); cyl(f, 7, .4, [x, 13.7, 0], "mesh", "Y"); }
+  box(f, [10, 3.5, 4], [0, 3.4, 6.5], "silver");
+  box(f, [5, 1.5, 6], [0, 2.35, -2], "chip");
+  box(f, [10.2, 2.5, 2.5], [0, .8, -11.25], "chip");
+  for (const x of PIN4) box(f, [.64, .64, 7], [x, .8, -13.5], "gold");
+  box(f, [12, 12, 12], [0, -6, 0], "gray");
+  return f;
+}
+const uus = hcsr(G.upper, 860, 15, "blue"), lus = hcsr(G.lower, 300, -25, "green");
+
+/* Tip: rubber foot, ferrule, IR obstacle module, water sensor */
+cyl(G.tip, 13.8, 30, [0, 0, 20], "rubber", "Z", null, false, 48);
+sph(G.tip, 13.8, [0, 0, 6.5], "rubber", [1, 1, .45]);
+cyl(G.tip, 13.2, 6, [0, 0, 38], "silver", "Z", null, false, 48);
+const ir = front(G.tip, 170, -30, 21.5);
+box(ir, [31, 1.6, 14], [0, .8, 0], "blue");
+cyl(ir, 2.5, 6, [-4, 4.6, 2.5], "clear", "Y"); sph(ir, 2.5, [-4, 7.6, 2.5], "clear");
+cyl(ir, 2.5, 6, [4, 4.6, 2.5], "chip", "Y"); sph(ir, 2.5, [4, 7.6, 2.5], "chip");
+box(ir, [6.5, 4.5, 6.5], [-10.5, 3.85, -2], "pot");
+box(ir, [.8, .3, 4], [-10.5, 6.2, -2], "white");
+box(ir, [5, 1.5, 4], [10, 2.35, -2.5], "chip");
+box(ir, [7.6, 2.5, 2.5], [0, .8, -8.25], "chip");
+for (const x of PIN3) box(ir, [.64, .64, 6], [x, .8, -10.5], "gold");
+box(ir, [12, 9, 10], [0, -4.5, 0], "gray");
+const wat = frame(G.tip, [0, 17.5, 37], [1, 0, 0], [0, 1, 0]);
+box(wat, [20, 1.6, 62], [0, .8, 0], "pcbred");
+for (let i = 0; i < 10; i++) box(wat, [.9, .1, 40], [-8.1 + i * 1.8, 1.65, -10 + (i % 2 ? 1.5 : -1.5)], "silver");
+box(wat, [18, .1, .9], [0, 1.65, 11.5], "silver");
+box(wat, [18, .1, .9], [0, 1.65, -30], "silver");
+box(wat, [1.6, .8, .8], [6, 2, 20], "railR");
+box(wat, [2, .6, 1.2], [-6, 1.9, 20], "chip");
+box(wat, [7.6, 2.5, 2.5], [0, .8, 32.25], "chip");
+box(wat, [8, 3.5, 10], [0, -1.75, 20], "gray");
+for (const x of PIN3) box(wat, [.64, .64, 6], [x, .8, 34.5], "gold");
+
+/* 1 W LED torch module */
+const led = front(G.torch, 560, -20, 24.5);
+box(led, [22, 1.6, 16], [0, .8, 0], "pcbred");
+box(led, [5.5, 1.5, 5.5], [0, 2.35, 2], "white");
+sph(led, 2.3, [0, 3.2, 2], "emit", [1, .8, 1]);
+cyl(led, 3.2, 9, [0, 6.6, 2], "chrome", "Y", 9, true, 40);
+cyl(led, 9.8, 9.5, [0, 6.6, 2], "darkD", "Y", null, true, 40);
+tor(led, 9.4, .8, [0, 11.2, 2], "dark", [Math.PI / 2, 0, 0]);
+cyl(led, 9.2, .5, [0, 11.1, 2], "clear", "Y", null, false, 40);
+box(led, [7.6, 2.5, 2.5], [0, .8, -9.25], "chip");
+for (const x of PIN3) box(led, [.64, .64, 6], [x, .8, -11.5], "gold");
+box(led, [12, 12, 12], [0, -6, 0], "gray");
+
+/* Control box (+X side): walls, acrylic lid, Uno, breadboard, tilt module, voltage sensor, LDR, buzzer */
+const bx = G.box;
+box(bx, [2.5, 90, 200], [17.25, 0, 700], "dark");
+box(bx, [50, 2.5, 200], [41, 43.75, 700], "dark");
+box(bx, [50, 2.5, 200], [41, -43.75, 700], "dark");
+box(bx, [50, 90, 2.5], [41, 0, 601.25], "dark");
+box(bx, [50, 90, 2.5], [41, 0, 798.75], "dark");
+const lid = box(bx, [2.5, 90, 200], [64.75, 0, 700], "acrylic");
+lid.castShadow = false; lid.renderOrder = 2;
+for (const [y, z] of [[40, 605], [-40, 605], [40, 795], [-40, 795]]) cyl(bx, 1.8, 1.2, [66.6, y, z], "silver", "X", null, false, 16);
+for (const z of [770, 630]) box(bx, [10, 16, 12], [11.5, 0, z], "gray");
+for (const z of [600, 800]) tor(bx, 5.5, 1.5, [35, 0, z], "rubber");
+const uno = frame(bx, [23.5, 26.7, 615], [0, 0, 1], [0, -1, 0]);
+box(uno, [68.6, 53.4, 1.6], [34.3, 26.7, .8], "uno");
+box(uno, [16, 12, 11], [1.8, 38, 7.1], "silver");
+box(uno, [13.8, 9, 11], [5.1, 7.8, 7.1], "chip");
+box(uno, [36.5, 10.2, 1.4], [48, 22, 2.3], "dark");
+box(uno, [35.6, 7.6, 3.4], [48, 22, 4.7], "chip");
+box(uno, [5, 5, 1], [21, 40, 2.1], "chip");
+box(uno, [11, 4.5, 3.5], [21, 27, 3.35], "silver");
+box(uno, [6, 6, 3.5], [6, 48.5, 3.35], "silver");
+cyl(uno, 1.6, 1.2, [6, 48.5, 5.6], "railR", "Z", null, false, 16);
+box(uno, [6.5, 6, 2.3], [17, 6, 2.75], "chip");
+for (const x of [26, 32]) cyl(uno, 3, 7, [x, 6.5, 5.1], "dark", "Z", null, false, 20);
+box(uno, [5.1, 7.6, 2.5], [64, 27, 2.85], "chip");
+for (const [s, p] of [[[20.32, 2.54, 8.5], [55.88, 50.8, 5.85]], [[25.4, 2.54, 8.5], [31.5, 50.8, 5.85]], [[20.32, 2.54, 8.5], [35.56, 2.54, 5.85]], [[15.24, 2.54, 8.5], [57.15, 2.54, 5.85]]]) box(uno, s, p, "chip");
+const bb = frame(bx, [18.5, 27.5, 695], [0, 0, 1], [0, -1, 0]);
+box(bb, [82, 55, 8.5], [41, 27.5, 4.25], "bb");
+box(bb, [82, 2.6, .6], [41, 27.4, 8.3], "gray");
+for (const [y, m] of [[2.3, "railB"], [8.3, "railR"], [46.7, "railB"], [52.7, "railR"]]) box(bb, [78, .5, .06], [41, y, 8.52], m);
+const ROWS = [4, 6.54, 10.5, 13.04, 15.58, 18.12, 20.66, 34.34, 36.88, 39.42, 41.96, 44.5, 48.46, 51];
+const holes = new T.InstancedMesh(new T.BoxGeometry(1, 1, .1), M.hole, ROWS.length * 30), dm = new T.Object3D();
+let hi = 0;
+for (const y of ROWS) for (let c = 0; c < 30; c++) { dm.position.set(4.5 + c * 2.54, y, 8.48); dm.updateMatrix(); holes.setMatrixAt(hi++, dm.matrix); }
+bb.add(holes);
+for (const [col, r, h] of [[10, 3.5, 12], [19, 2.5, 11]]) {
+  const x = 4.5 + col * 2.54 + 1.5;
+  cyl(bb, r, h, [x, 5.27, 10.1 + h / 2], "chip");
+  cyl(bb, r * .9, .2, [x, 5.27, 10.2 + h], "silver");
+}
+cyl(bb, 2.4, 4.6, [4.5 + 6 * 2.54, 20.66, 14.7], "chip", "Z", null, false, 24);
+cyl(bb, 1.25, 6.3, [4.5 + 4 * 2.54, 15.58, 11.5], "res", "X", null, false, 16);
+cyl(bb, 1.25, 6.3, [4.5 + 22 * 2.54, 9.8, 12], "res", "Y", null, false, 16);
+cyl(bb, 1.2, 4.2, [4.5 + 7 * 2.54, 9.8, 10.7], "chip", "Y", null, false, 16);
+const s30 = Math.sin(30 * D), c30 = Math.cos(30 * D);
+const tilt = frame(bx, [30, 40, 705], [s30, 0, c30], [-c30, 0, s30]);
+box(tilt, [32, 14, 1.6], [16, 0, .8], "blue");
+cyl(tilt, 3, 11, [25, 0, 4.6], "gold", "X");
+box(tilt, [6.5, 6.5, 4.5], [12, -3, 3.85], "pot");
+box(tilt, [5, 4, 1.5], [12, 4, 2.35], "chip");
+box(tilt, [2.5, 7.6, 2.5], [-1.25, 0, .8], "chip");
+const vs = frame(bx, [40, -40, 705], [0, 0, 1], [1, 0, 0]);
+box(vs, [27, 14, 1.6], [13.5, 0, .8], "blue");
+box(vs, [7.5, 10, 9], [23, 0, 6.1], "term");
+for (const y of [-2.5, 2.5]) cyl(vs, 1.6, .6, [23, y, 10.9], "silver", "Z", null, false, 20);
+box(vs, [3.2, 1.6, .6], [11, -3.2, 1.9], "chip");
+box(vs, [3.2, 1.6, .6], [11, 3.2, 1.9], "chip");
+const ldr = frame(bx, [55, 30, 800], [1, 0, 0], [0, 1, 0]);
+for (const x of [-1.7, 1.7]) cyl(ldr, .5, 2.4, [x, 0, 1.2], "chip", "Z", null, false, 12);
+cyl(ldr, 2.6, 2, [0, 0, 5.2], "ldr", "Z", null, false, 40);
+cyl(ldr, 2.25, .08, [0, 0, 6.22], "ldrFace", "Z", null, false, 40);
+const buz = frame(bx, [55, -30, 800], [1, 0, 0], [0, 1, 0]);
+cyl(buz, 6, 9, [0, 0, 4.5], "chip");
+cyl(buz, 1.2, .3, [0, 0, 9.05], "hole", "Z", null, false, 16);
+
+/* Battery pod (-X side) holding the 9 V battery and its snap */
+const bp = G.battery;
+box(bp, [2.5, 41, 89], [-20.75, 0, 647.5], "chip");
+for (const y of [19.75, -19.75]) box(bp, [22, 1.5, 89], [-30.5, y, 647.5], "chip");
+for (const z of [606, 689]) box(bp, [22, 41, 6], [-30.5, 0, z], "chip");
+for (const z of [670, 630]) box(bp, [6, 12, 10], [-17.8, 0, z], "gray");
+box(bp, [17.5, 26.5, 44], [-30.5, 0, 645], "batt");
+box(bp, [17.6, 26.6, 4.5], [-30.5, 0, 669.25], "battTop");
+cyl(bp, 4.2, 3, [-30.5, 6.35, 673], "silver", "Z", null, false, 24);
+cyl(bp, 4.6, 3, [-30.5, -6.35, 673], "silver", "Z", null, false, 6);
+box(bp, [13, 24, 5], [-30.5, 0, 677], "chip");
+
+/* Wiring: one bundle around the shaft into the box's top and bottom grommets (routes from the Blender script) */
+const RC = 18, stick = (a, z) => [RC * Math.cos(a * D), RC * Math.sin(a * D), z];
+function run(a, z0, z1) { const n = Math.max(1, Math.round(Math.abs(z1 - z0) / 50)), o = []; for (let i = 1; i <= n; i++) o.push(stick(a, z0 + (z1 - z0) * i / n)); return o; }
+const goff = g => [((g % 4) - 1.5) * 1.6, (Math.floor(g / 4) - 1.5) * 1.6];
+function wire(pts, col, par) {
+  const c = new T.CatmullRomCurve3(pts.map(V), false, "centripetal");
+  const me = new T.Mesh(new T.TubeGeometry(c, Math.min(420, pts.length * 14), .65, 6, false), WM[col]);
+  me.castShadow = true;
+  (par || G.shaft).add(me);
+}
+/* inside the box every cable ends at its Uno pin or breadboard hole (breadboard columns count from 0) */
+const ROWI = {bm: 4, bp: 6.54, a: 10.5, b: 13.04, c: 15.58, d: 18.12, e: 20.66, f: 34.34, g: 36.88, h: 39.42, i: 41.96, j: 44.5, tm: 48.46, tp: 51};
+const RP = {tp: [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 3, 5, 7, 9], tm: [3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 4, 6, 8, 10], bp: [3, 9, 10, 11, 13, 19, 20, 21, 23, 24, 25, 26, 27, 4, 8, 14, 18]};
+RP.bm = RP.bp;
+const RUSED = {tp: new Set([29]), tm: new Set([28]), bp: new Set([0, 7, 8, 9, 10, 19, 29]), bm: new Set([1, 5, 10, 19, 22, 25, 28])};
+const PWR = ["NC", "IOREF", "RESET", "3V3", "5V", "GND", "GND2", "VIN"];
+function dest(key) {
+  const [k, a, b] = key.split(":");
+  if (k === "U") {
+    const n = +a.slice(1), xy = a[0] === "D" ? [n < 8 ? 64.77 - n * 2.54 : 42.93 - (n - 8) * 2.54, 50.8] : (a[0] === "A" && a.length === 2 ? [50.8 + n * 2.54, 2.54] : [26.67 + PWR.indexOf(a) * 2.54, 2.54]);
+    return W(uno, [xy[0], xy[1], 8.6]);
+  }
+  if (k === "B") return W(bb, [4.5 + (+a) * 2.54, ROWI[b], 7.5]);
+  if (k === "RB") return W(bb, [4.5 + (+b) * 2.54, ROWI[a], 7.5]);
+  const c = RP[a].find(n => !RUSED[a].has(n));
+  RUSED[a].add(c);
+  return W(bb, [4.5 + c * 2.54, ROWI[a], 7.5]);
+}
+let rk = 0;
+function inner(start, key, col) {
+  const d = dest(key), s = start[start.length - 1];
+  rk++;
+  wire(start.concat([[44 + (rk % 6) * 2.5, (s[1] + d[1]) / 2, (s[2] + d[2]) / 2], [d[0] + 7.5, d[1], d[2]], d]), col, G.box);
+}
+const toTop = (pts, g, key, col) => { const [gx, gy] = goff(g), a = [35 + gx, gy, 800]; inner([a, [35 + gx, gy, 790]], key, col); return pts.concat([[29 + gx, gy, 809], a]); };
+const toBottom = (pts, g, key, col) => { const [gx, gy] = goff(g), a = [35 + gx, gy, 600]; inner([a, [35 + gx, gy, 610]], key, col); return pts.concat([[26 + gx, gy * .6 + 4, 589], a]); };
+let ug = 0, lg = 0;
+[["red", 14, "R:tp"], ["yellow", 18, "U:D7"], ["green", 22, "U:D8"], ["black", 26, "R:tm"]].forEach(([col, a, key], k) => {
+  const x = PIN4[k], p2 = W(uus, [x, -8, -23]);
+  wire(toTop([W(uus, [x, .8, -16.5]), W(uus, [x, .8, -20]), p2, stick(a, p2[2] - 6)].concat(run(a, p2[2] - 6, 818)), ug++, key, col), col);
+});
+const hw = [];
+PIN3.forEach((x, k) => hw.push([[[x, 10, GZ + GR + 1.1], [x, 8.5, GZ + GR + .5], [9 + x * .3, 7.5, GZ + 14.5]], ["red", "blue", "black"][k], ["R:tp", "U:D4", "R:tm"][k]]));
+hw.push([[[5, -65, GZ + GR + .4], [6.6, -65, GZ + GR - .9]], "brown", "U:D2"], [[[5, -67.5, GZ + GR + .4], [6.6, -67.5, GZ + GR - .9]], "black", "R:tm"]);
+motors.forEach((f, m) => [[-1.2, "red", m ? "B:7:d" : "B:7:c"], [1.2, "blue", m ? "RB:bp:9" : "RB:bp:8"]].forEach(([y, col, key]) => {
+  const pa = W(f, [y + 3, -9.5, -10]);
+  hw.push([[W(f, [y, -7.6, -10]), pa, [13, pa[1], GZ - 6], [16.5, pa[1], GZ - 7]], col, key]);
+}));
+hw.forEach(([pts, col, key], k) => {
+  const zi = GZ - 6.5 + k * 1.5, a = -8 - k * 4, last = pts[pts.length - 1], side = [[18.8, last[1], zi]];
+  if (Math.abs(last[1]) > 4) side.push([18.8, last[1] > 0 ? 0 : -4, zi]);
+  wire(toTop(pts.concat(side, [stick(a, 902)], run(a, 902, 818)), ug++, key, col), col);
+});
+/* 9 V snap: red to j25, black to the bottom - rail (column 26) */
+[[4, "red", "B:24:j"], [-4, "black", "RB:bm:25"]].forEach(([y, col, key], k) => {
+  const a = 176 + k * 4, za = 806 + (ug - 13) * 1.6;
+  const arc = [205, 235, 265, 290, 305].map(aa => [19.5 * Math.cos(aa * D), 19.5 * Math.sin(aa * D), za]);
+  wire(toTop([[-30.5, y, 680], [-30.5, y, 700], stick(a, 712)].concat(run(a, 712, 796), arc), ug++, key, col), col);
+});
+const LOWER = [
+  [wat, "up", [["blue", -2.54, "U:A0"], ["orange", 0, "U:A3"], ["black", 2.54, "R:bm"]]],
+  [ir, "d8", [["orange", -2.54, "U:D12"], ["black", 0, "R:bm"], ["red", 2.54, "R:bp"]]],
+  [lus, "down", [["red", -3.81, "R:tp"], ["yellow", -1.27, "U:D10"], ["green", 1.27, "U:D11"], ["black", 3.81, "R:tm"]]],
+  [led, "d12", [["black", -2.54, "R:bm"], ["red", 0, "R:bp"], ["white", 2.54, "U:D9"]]]
+];
+const EXIT = {up: [37.3, 41, 45, -1, 4], d8: [-13.3, -17, -20, -7, 6], d12: [-14.3, -18, -21, -8, 8], down: [-16.5, -20, -23, -8, 8]};
+for (const [f, style, list] of LOWER) for (const [col, x, key] of list) {
+  const e = EXIT[style], a = 12 + lg * 3.8, p2 = W(f, [x, e[3], e[2]]);
+  const pts = [W(f, [x, .8, e[0]]), W(f, [x, .8, e[1]]), p2, stick(a, p2[2] + e[4])];
+  wire(toBottom(pts.concat(run(a, p2[2] + e[4], 575)), lg++, key, col), col);
+}
+/* modules inside the box, parts on the lid, and the jumpers on the breadboard */
+[[-2.54, "red", "R:tp"], [0, "black", "R:tm"], [2.54, "purple", "U:D3"]].forEach(([y, col, key]) => inner([W(tilt, [-6, y, .8]), W(tilt, [-10, y, .8]), W(tilt, [-14, y, 6])], key, col));
+[[-2.54, "purple", "U:A2"], [2.54, "black", "R:tm"]].forEach(([y, col, key]) => inner([W(vs, [-6, y, .8]), W(vs, [-10, y, .8]), W(vs, [-14, y, 5])], key, col));
+[[53.3, 30, "red", "R:tp"], [56.7, 30, "green", "B:22:b"], [55, -31.3, "yellow", "U:D13"], [55, -28.7, "black", "R:tm"]].forEach(([x, y, col, key]) => {
+  const s = [x, y, 797];
+  inner([s, [s[0], s[1], 789]], key, col);
+});
+for (const [a, b, col] of [["U:5V", "RB:bp:0", "red"], ["U:GND", "RB:bm:1", "black"], ["RB:bp:29", "RB:tp:29", "red"], ["RB:bm:28", "RB:tm:28", "black"], ["U:D5", "B:2:a", "orange"], ["U:A1", "B:22:a", "green"], ["B:5:b", "RB:bm:5", "black"], ["B:24:g", "U:VIN", "red"]]) {
+  const p = dest(a), q = dest(b), mx = Math.max(p[0], q[0]) + 9;
+  wire([p, [p[0] + 5, p[1], p[2]], [mx, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2], [q[0] + 5, q[1], q[2]], q], col, G.box);
+}
+scene.updateMatrixWorld(true);
+
+/* Tags and leader lines */
+let W0 = 0, H0 = 0, rscale = 1, hsub = 0;
+const tmp = new T.Vector3();
+function layoutTags() {
+  const cx = W0 / 2, items = [], gap = mode === "reel" ? 90 : 52;
+  TAGS.forEach((t, i) => {
+    let op, g, c;
+    if (t.sub) { op = apart || focus === 0 ? Math.max(0, Math.min(1, (hsub - .5) / .4)) : 0; g = t.h.g; c = t.h.c; }
+    else { op = apart || (playing && mode === "reel" && t.si === focus) ? Math.max(0, Math.min(1, (t.s.v - .4) / .5)) : 0; g = t.s.g; c = t.s.c; }
+    if (op <= .01) { tags[i].style.opacity = 0; marks[i].style.opacity = 0; return; }
+    g.localToWorld(tmp.set(c[0], c[1], c[2])).project(camera);
+    const x = (tmp.x + 1) / 2 * W0, y = (1 - tmp.y) / 2 * H0;
+    if (!t.side || (t.side < 0 && x > cx + 40) || (t.side > 0 && x < cx - 40)) t.side = x < cx ? -1 : 1;
+    if (!t.w) t.w = tags[i].offsetWidth;
+    items.push({i, x, y, op, w: t.w, h: tags[i].offsetHeight, side: t.side});
+  });
+  for (const sd of [-1, 1]) {
+    const arr = items.filter(o => o.side === sd).sort((a, b) => a.y - b.y);
+    let last = 0;
+    for (const o of arr) { o.ty = Math.max(o.y - o.h / 2, last + 8); last = o.ty + o.h; }
+    let lim = H0 - 8;
+    for (let k = arr.length - 1; k >= 0; k--) { const o = arr[k]; if (o.ty + o.h > lim) o.ty = lim - o.h; lim = o.ty - 8; }
+  }
+  for (const o of items) {
+    const tx = Math.max(8, Math.min(W0 - o.w - 8, o.side < 0 ? o.x - gap - o.w : o.x + gap));
+    const ex = o.side < 0 ? tx + o.w : tx, ey = o.ty + o.h / 2, g = marks[o.i], ln = g.firstChild;
+    tags[o.i].style.transform = `translate(${tx.toFixed(1)}px,${o.ty.toFixed(1)}px)`;
+    tags[o.i].style.opacity = o.op;
+    ln.setAttribute("x1", o.x.toFixed(1)); ln.setAttribute("y1", o.y.toFixed(1));
+    ln.setAttribute("x2", ex.toFixed(1)); ln.setAttribute("y2", ey.toFixed(1));
+    g.lastChild.setAttribute("cx", o.x.toFixed(1)); g.lastChild.setAttribute("cy", o.y.toFixed(1));
+    g.lastChild.setAttribute("r", mode === "reel" ? 6 : 3);
+    g.style.opacity = o.op;
+  }
+}
+
+/* Camera and part motion */
+const ease = t => 1 - Math.pow(1 - t, 3), ease2 = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+const dur = ms => playing ? ms : (reduce.matches ? Math.min(ms, 250) : ms);
+/* taken apart, the handle and its inner parts rise to about 1150 mm, so the camera frames more */
+const OV = new T.Vector3(0, 515, 0), OVA = new T.Vector3(0, 580, 0), sp = new T.Spherical(), fly = {on: false};
+const ovDist = () => { const t = Math.tan(camera.fov * D / 2); return Math.max((apart ? 670 : 600) / t, (apart ? 360 : 330) / (t * camera.aspect)); };
+const fitK = () => Math.max(1, .95 / camera.aspect);
+function pull(s, to, ms) { s.tw = {a: s.v, b: to, t0: performance.now(), d: Math.max(1, ms)}; }
+function flyTo(t, r, phi, theta, ms) {
+  sp.setFromVector3(tmp.copy(camera.position).sub(controls.target));
+  Object.assign(fly, {on: true, t0: performance.now(), d: Math.max(1, ms), ta: controls.target.clone(), tb: t.clone(), ra: sp.radius, rb: r, pa: sp.phi, pb: phi, ha: sp.theta, hb: theta == null ? null : sp.theta + wrapA(theta - sp.theta)});
+}
+const target = (s, k) => root.localToWorld(V([s.c[0] + s.dir[0] * k, s.c[1] + s.dir[1] * k, s.c[2] + s.dir[2] * k]));
+function overviewCam(ms, theta) { flyTo(apart ? OVA : OV, ovDist(), 1.43, theta == null ? null : theta, dur(ms)); }
+function showSec(i, ms, fms) {
+  focus = i;
+  SECS.forEach((s, j) => pull(s, apart || j === i ? 1 : 0, dur(ms || 1200)));
+  const s = SECS[i];
+  if (s.r) flyTo(target(s, 1), s.r * fitK(), s.phi * D, s.az * D, dur(fms || 1100)); else overviewCam(fms || 1100, s.az * D);
+  caption();
+}
+function overview(ms) { focus = -1; SECS.forEach(s => pull(s, apart ? 1 : 0, dur(ms || 1200))); overviewCam(ms || 1200); caption(); }
+function setApart(on) { apart = on; focus = -1; SECS.forEach(s => pull(s, on ? 1 : 0, dur(3000))); overviewCam(1600); caption(); }
+
+/* Play: 25 s loop. Circle, open each tab, take it apart, put it back */
+const LOOP = 25;
+const EV = [[0, () => { apart = false; overview(800); }]]
+  .concat(SECS.map((s, i) => [2.5 + i * 1.5, () => showSec(i, 900, 900)]))
+  .concat([[14.5, () => overview(1000)], [15.6, () => setApart(true)], [21.6, () => setApart(false)]]);
+let p0 = 0, pt = -1;
+function startPlay() {
+  playing = true; document.body.classList.add("playing");
+  controls.enabled = false; controls.autoRotate = true; controls.autoRotateSpeed = 3.2;
+  p0 = performance.now(); pt = -1;
+}
+function stopPlay() {
+  if (!playing) return;
+  playing = false; document.body.classList.remove("playing");
+  controls.enabled = true; controls.autoRotate = !reduce.matches; controls.autoRotateSpeed = .8;
+}
+
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight;
+  if (!w || !h) return;
+  W0 = w; H0 = h;
+  renderer.setPixelRatio(Math.min(2, (window.devicePixelRatio || 1) * rscale));
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+}
+const viewObs = new ResizeObserver(resize);
+viewObs.observe(view);
+function fitStage() {
+  if (mode !== "reel") { rscale = 1; return; }
+  rscale = Math.min(innerWidth / 1080, innerHeight / 1920);
+  $("#stage").style.transform = `translate(-50%,-50%) scale(${rscale})`;
+}
+function setMode() {
+  const r = location.hash === "#reel";
+  if (r === (mode === "reel")) return;
+  mode = r ? "reel" : "page";
+  $("#page").hidden = r; $("#reel").hidden = !r;
+  (r ? $("#slotReel") : $("#slotPage")).appendChild(view);
+  view.classList.toggle("reel", r);
+  TAGS.forEach(t => { t.w = 0; });
+  fitStage(); resize();
+  if (r) startPlay(); else { stopPlay(); apart = false; overview(600); }
+}
+addEventListener("resize", () => { fitStage(); resize(); });
+addEventListener("hashchange", setMode);
+
+function theme() {
+  const m = (getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [255, 255, 255]).map(Number);
+  floor.material.opacity = m[0] + m[1] + m[2] < 380 ? .42 : .12;
+}
+const themeObs = new MutationObserver(theme);
+themeObs.observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", theme);
+theme();
+
+/* Input */
+tabsEl.addEventListener("click", e => {
+  const b = e.target.closest(".tab");
+  if (!b || playing) return;
+  const i = +b.dataset.i;
+  if (i === focus) overview(); else showSec(i);
+});
+tabsEl.addEventListener("keydown", e => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  const n = SECS.length, i = ((focus < 0 ? 0 : focus) + (e.key === "ArrowRight" ? 1 : n - 1)) % n;
+  showSec(i); tabsEl.children[i].focus(); e.preventDefault();
+});
+$("#apart").addEventListener("click", () => setApart(!apart));
+$("#play").addEventListener("click", startPlay);
+$("#rplay").addEventListener("click", startPlay);
+$("#reelBtn").addEventListener("click", () => { location.hash = "reel"; });
+$("#rback").addEventListener("click", () => { location.hash = ""; });
+addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (playing) stopPlay(); else if (mode === "reel") location.hash = ""; else if (focus >= 0 || apart) { apart = false; overview(); }
+});
+addEventListener("pointerdown", e => { if (playing && !e.target.closest("#play,#rplay")) stopPlay(); }, true);
+const ray = new T.Raycaster(), pd = {x: 0, y: 0};
+renderer.domElement.addEventListener("pointerdown", e => { pd.x = e.clientX; pd.y = e.clientY; });
+renderer.domElement.addEventListener("pointerup", e => {
+  if (playing || Math.hypot(e.clientX - pd.x, e.clientY - pd.y) > 5) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), camera);
+  const hit = ray.intersectObjects(SECS.map(s => s.g), true)[0];
+  let o = hit && hit.object;
+  while (o && o.userData.si == null) o = o.parent;
+  if (o) { const i = o.userData.si; if (i === focus) overview(); else showSec(i); } else if (focus >= 0) overview();
+});
+
+/* Start */
+resize();
+sp.set(ovDist(), 1.43, -0.34);
+camera.position.setFromSpherical(sp).add(OV);
+controls.target.copy(OV);
+caption();
+let first = true;
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (!W0) return;
+  if (playing) {
+    const t = ((now - p0) / 1000) % LOOP;
+    for (const [et, fn] of EV) if (pt < t ? (et > pt && et <= t) : (et > pt || et <= t)) fn();
+    pt = t;
+  }
+  for (const s of SECS) {
+    if (s.tw) { const k = Math.min(1, (now - s.tw.t0) / s.tw.d); s.v = s.tw.a + (s.tw.b - s.tw.a) * ease(k); if (k >= 1) s.tw = null; }
+    s.g.position.set(s.dir[0] * s.v, s.dir[1] * s.v, s.dir[2] * s.v);
+  }
+  const hk = Math.max(0, Math.min(1, (SECS[0].v - .2) / .8));
+  hsub = hk * hk * (3 - 2 * hk);
+  for (const hp of HSUB) hp.g.position.set(hp.dir[0] * hsub, hp.dir[1] * hsub, hp.dir[2] * hsub);
+  M.grip.opacity = 1 - .78 * hsub;
+  M.grip.depthWrite = hsub < .02;
+  if (fly.on) {
+    const k = Math.min(1, (now - fly.t0) / fly.d), e = ease2(k);
+    sp.setFromVector3(tmp.copy(camera.position).sub(controls.target));
+    controls.target.lerpVectors(fly.ta, fly.tb, e);
+    sp.radius = fly.ra + (fly.rb - fly.ra) * e;
+    sp.phi = fly.pa + (fly.pb - fly.pa) * e;
+    if (fly.hb != null) sp.theta = fly.ha + (fly.hb - fly.ha) * e;
+    camera.position.setFromSpherical(sp).add(controls.target);
+    if (k >= 1) fly.on = false;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  layoutTags();
+  if (first) { first = false; msg.hidden = true; }
+}
+requestAnimationFrame(loop);
+setMode();
+window.stick = {camera, controls, renderer, showSec, setApart, overview, startPlay, stopPlay};
+})();
+</script>
+</body>
+</html>

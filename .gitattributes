@@ -1,0 +1,18 @@
+* text=auto
+*.ps1 text eol=crlf
+
+# Never change line endings in these
+*.pdsprj binary
+*.LIB    binary
+*.IDX    binary
+*.hex    -text
+*.HEX    -text
+*.blend  binary
+*.glb    binary
+*.docx   binary
+*.pdf    binary
+*.png    binary
+
+# Generated files: keep them out of the language statistics
+model/*      linguist-generated
+3D_Export/*  linguist-generated

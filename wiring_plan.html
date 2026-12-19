@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Stick Wiring Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a clear, calm electronics-kit build sheet you keep open at the bench.
+   IDEA: the assembly manual that comes with a kit: numbered wires, parts, then steps.
+   PICTURE: a full breadboard map with every part and numbered wire, as built in the 3D model.
+   COLOUR and TYPE: Arduino teal field, white paper, real wire colours; Barlow Condensed + IBM Plex Sans.
+   LAYOUT: teal title band, the map, then pin tables, module tables, build steps with checkboxes, final checks. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0f1416);--ink:light-dark(#121619,#e7ecee);--mut:light-dark(#4d575c,#a7b2b7);
+ --line:light-dark(#d9dfe2,#2a3439);--teal:light-dark(#00878f,#0a6a70);--tealink:#ffffff;
+ --soft:light-dark(#eef6f6,#16201f);--link:light-dark(#006d74,#62d2d9);--warn:light-dark(#fff4d6,#2d2612);--warnline:light-dark(#e2b93b,#8a6f1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:32px;margin-bottom:6px}h3{font-size:22px;margin:22px 0 8px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--teal);color:var(--tealink);padding-bottom:28px}
+header p{margin:10px 0 0;max-width:70ch;font-size:17px}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:15px;min-height:40px;display:inline-flex;align-items:center}
+nav a:hover,nav a:focus-visible{border-color:var(--teal);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px}
+.lede{color:var(--mut);max-width:70ch;margin:0 0 18px}
+figure{margin:0}
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:10px}
+.map svg{display:block;width:100%;min-width:760px;height:auto}
+figcaption{color:var(--mut);font-size:14px;margin-top:10px;max-width:90ch}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mut)}
+.key i{display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:middle;margin-right:6px;border:1px solid light-dark(#0004,#ffffff90)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 4px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;border-bottom:2px solid var(--line);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid currentColor;font-weight:600;font-size:13px}
+.w{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:1.5px solid light-dark(#0006,#ffffffa0)}
+.pic{display:block;width:100%;max-width:170px;height:auto;margin-top:10px;background:#f3f1ea;border-radius:10px}
+.find{padding-top:24px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.find h2{font-size:28px}.find p{margin:4px 0 12px;color:var(--mut)}
+#q{width:100%;max-width:620px;font:inherit;font-size:17px;min-height:48px;padding:10px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--teal)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.chips button{min-height:44px;min-width:52px;padding:6px 12px;font-weight:600;font-variant-numeric:tabular-nums}
+.chips button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.res{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.res button{width:100%;text-align:left;display:grid;gap:2px;padding:10px 14px}
+.res button span{color:var(--mut);font-size:14px}
+.res .kind{font-size:12px;color:var(--mut)}
+.count{font-size:14px;color:var(--mut);margin-top:10px;min-height:1.5em}
+td a,figcaption a{color:var(--link);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+tr.hit td{background:light-dark(#fff6cc,#2e2a14);transition:background .4s}
+tr.hit.focus td{background:light-dark(#ffe47a,#4a4118)}
+@media(prefers-reduced-motion:reduce){tr.hit td{transition:none}}
+td.chk{width:56px}
+td.chk input,.modall input{width:24px;height:24px;margin:0;accent-color:var(--teal);cursor:pointer;vertical-align:middle}
+td.chk label{display:inline-grid;place-items:center;min-width:44px;min-height:40px;cursor:pointer}
+tr.wired td:not([rowspan]):not(.chk){color:var(--mut)}
+tr.wired td.chk{background:light-dark(#e3f4ea,#13281c)}
+.modall{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--mut);cursor:pointer;min-height:44px}
+.modall b{color:var(--ink);font-variant-numeric:tabular-nums}
+.modok{display:none;margin-left:6px;color:#1f9d3a;font-weight:700}
+td.mdone .modok{display:inline}
+.v3d{position:relative;height:clamp(380px,72vh,760px);border-radius:12px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(circle at 50% 30%,light-dark(#ffffff,#26323b),light-dark(#d9e0e3,#11171b))}
+.v3d canvas{display:block;width:100%;height:100%;cursor:grab}.v3d canvas:active{cursor:grabbing}
+.v3d.pointing canvas{cursor:pointer}
+.v3dbar{position:absolute;top:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px)}
+.v3dbar button{background:var(--bg);min-width:44px;font-weight:600}
+.v3dbar button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.v3dtip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:6px;font-size:14px;max-width:260px;line-height:1.35;z-index:2}
+.v3dtip small{display:block;opacity:.8}
+.v3dstat{position:absolute;left:12px;bottom:12px;font-size:14px;color:var(--ink);background:var(--bg);padding:6px 12px;border-radius:6px;border:1px solid var(--line);max-width:calc(100% - 24px)}
+.v3dstat:empty{display:none}
+.v3dhint{position:absolute;left:12px;top:12px;font-size:13px;color:var(--mut);background:color-mix(in srgb,var(--bg) 85%,transparent);padding:4px 10px;border-radius:6px;max-width:min(330px,calc(100% - 24px))}
+.v3dfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
+.v3dbtn{min-height:40px;font-size:14px;padding:6px 12px;margin-top:8px}
+@media(max-width:600px){.v3dhint{display:none}.v3d{height:68vh}}
+#msave{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:600}
+.savemsg{flex-basis:100%;font-size:14px;color:var(--mut)}
+.savemsg:empty{display:none}
+.rbadge{display:inline-block;margin:6px 0 0;padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:600;text-decoration:none;line-height:1.4}
+.rbadge.crit{background:light-dark(#fde2df,#4a1712);color:light-dark(#a3170c,#ffb4a9);border:1px solid light-dark(#f1a59c,#8c2a1f)}
+.rbadge.opt{background:light-dark(#eef0f2,#262a2e);color:light-dark(#3d4650,#c3cad1);border:1px solid light-dark(#c9cfd5,#454c53)}
+.rbadge.req{background:light-dark(#fff1cc,#3d3212);color:light-dark(#7a5300,#ffd98a);border:1px solid light-dark(#e8c46a,#7a6224)}
+.rtable tr.crit td:first-child{box-shadow:inset 4px 0 0 #d7261e}
+.rtable tr.opt td:first-child{box-shadow:inset 4px 0 0 #9aa3ab}
+tr.req td:first-child{box-shadow:inset 4px 0 0 #e2b93b}
+.bbtip{position:fixed;z-index:30;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 11px;border-radius:8px;font-size:13.5px;line-height:1.45;max-width:340px;box-shadow:0 6px 18px #0005}
+.bbtip b{display:block;margin-bottom:3px;font-size:14px}.bbtip div{padding-left:10px;text-indent:-10px}
+.bbtip[hidden]{display:none}
+#bb .bbi{cursor:pointer}
+#bb .bbi.hov{filter:drop-shadow(0 0 2.5px #00c2cc) drop-shadow(0 0 2px #00c2cc)}
+#bb .hole{cursor:help}
+#bb .hole.hl{fill:#00a7b2}
+.unohead{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.unohead .pic{max-width:220px;margin:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:12px 40px}
+.note{background:var(--warn);border-left:4px solid var(--warnline);padding:12px 16px;border-radius:6px;margin:16px 0;max-width:90ch}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.step{border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;grid-template-columns:44px 1fr;gap:4px 14px}
+.step.done{background:var(--soft);border-color:var(--teal)}
+.step input{width:28px;height:28px;margin:2px 0 0;accent-color:var(--teal);cursor:pointer}
+.step h3{margin:0 0 4px;font-size:22px}
+.step p{margin:4px 0}
+.step .test{color:var(--mut);font-size:15px}
+.step .test b{color:var(--ink)}
+.prog{display:flex;align-items:center;gap:14px;margin:0 0 16px;flex-wrap:wrap}
+.bar{flex:1 1 220px;height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--teal);width:0;transition:width .3s}
+@media(prefers-reduced-motion:reduce){.bar span{transition:none}}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,.step input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+ul.check{padding-left:20px;max-width:90ch}ul.check li{margin:6px 0}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em}
+footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.step{grid-template-columns:36px 1fr;padding:14px}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Smart stick wiring plan</h1>
+<p>Every connection for the Arduino Uno build: 6 parts and 17 numbered wires on the breadboard (wires 1–8 and 11–19), plus 15 modules. Both vibration motors share one driver on D5, and two capacitors on the bottom rails keep the 5 V steady. The stick runs on a 9 V alkaline battery into the Arduino VIN pin: the Uno's own regulator makes the steady 5 V, and the stick beeps when the battery runs low. Build in the order below and test after each step with the calibration sketch (9600 baud, line ending Newline).</p>
+</div></header>
+<nav class="scroll" aria-label="Sections">
+<a href="#model">3D model</a><a href="#find">Find a pin</a><a href="#breadboard">Breadboard map</a><a href="#motor-driver">Motor wiring</a><a href="#motor-steps">Motor steps</a><a href="#resistors">Resistors</a><a href="#base-resistor">R1 value</a><a href="#pins">Arduino pins</a><a href="#modules">Modules on the stick</a><a href="#steps">Build steps</a><a href="#checks">Before power-on</a>
+</nav>
+<section class="band" id="model"><div class="wrap">
+<h2>3D model</h2>
+<p class="lede">The stick exactly as modelled in Blender. Drag to spin, scroll or pinch to zoom, right-drag or two-finger drag to move it. Click any part to jump to its wiring.</p>
+<div class="v3d" id="v3d">
+<div class="v3dhint">Drag: spin · Wheel or pinch: zoom · Click a part: open its wiring</div>
+<div class="v3dbar">
+<button type="button" id="vzi" aria-label="Zoom in">+</button><button type="button" id="vzo" aria-label="Zoom out">−</button><button type="button" id="vrs">Reset</button><button type="button" id="vspin" aria-pressed="false">Auto-spin</button><button type="button" id="vcov" aria-pressed="true">Box cover</button>
+</div>
+<div class="v3dtip" id="v3dtip" hidden></div>
+<div class="v3dstat" id="v3dstat" aria-live="polite">Loading 3D model…</div>
+</div>
+<div class="v3dfoot"><label for="v3dsel">Zoom to a part:</label><select id="v3dsel"><option value="">Choose a part…</option></select><button type="button" id="vopen" disabled>Open its wiring ↓</button></div>
+</div></section>
+<section class="band find" id="find"><div class="wrap">
+<h2><label for="q">Find a pin</label></h2>
+<p>Tap an Arduino pin, or type a pin number or a part name (for example 7, D7, A0, Echo, buzzer). You jump straight to that part's wiring, highlighted.</p>
+<input id="q" type="search" placeholder="Pin or part, e.g. D7, 12, A0, Trig, motor" autocomplete="off" spellcheck="false">
+<div class="chips" id="chips" role="group" aria-label="Arduino pins in use"></div>
+<div class="count" id="count" aria-live="polite"></div>
+<ul class="res" id="res"></ul>
+</div></section>
+
+<section class="band" id="breadboard"><div class="wrap">
+<h2>Breadboard map</h2>
+<p class="lede">Half-size breadboard, columns 1–30, rows a–j. The bottom rails sit next to row a, the top rails next to row j. Match each rail to its stripe: red is +5 V, blue is GND.</p>
+<figure>
+<div class="map"><svg id="bb" viewBox="0 0 1000 560" role="img" aria-label="Breadboard layout with the motor driver for both vibration motors on D5, two supply capacitors, the LDR pull-down resistor and 17 numbered wire connections"></svg></div>
+<figcaption>The circles hold wire numbers, listed in the table below. Wires that leave the board run to the Arduino or to a module. Sensor + and − leads can use any free rail hole: put the LED module, IR sensor and water sensor on the bottom rails, and both ultrasonic sensors and the handle parts on the top rails (the LED module's switching current on the bottom rails makes an ultrasonic sensor hear fake echoes). The two rails are joined by wires 3 and 4. Wires 16 and 17 bring in the 9 V battery. Its + goes from column 25 to the Arduino VIN pin (wire 19), <b>never to the + rails</b>: the Uno's regulator turns it into 5 V, and the Uno's 5V pin feeds the rails through wire 1. Wire 18 takes the battery + to the voltage sensor for the low-battery beep. Wires 9 and 10 are not used, so the other wires keep their numbers. C1 and C2 are the supply capacitors: long leg in the + rail, striped leg in the − rail. <b>Hover over any hole</b> to light up the holes joined to it and list what is plugged in there; hover over a part or wire to see what it is, and click a wire to open it in the table (on a phone: tap once to see, tap again to open).</figcaption>
+<ul class="key" id="key"></ul>
+</figure>
+
+<div class="grid2">
+<div>
+<h3>Parts on the breadboard</h3>
+<table class="stack"><thead><tr><th>Part</th><th>Value</th><th>Holes</th></tr></thead><tbody id="parts"></tbody></table>
+</div>
+<div>
+<h3>Numbered wires</h3>
+<table class="stack"><thead><tr><th>#</th><th>Hole</th><th>Goes to</th></tr></thead><tbody id="wires"></tbody></table>
+</div>
+</div>
+<div class="note"><b>Both motors run from one transistor: Q1 = 2N2222, switched by D5.</b> Put it in with the flat side <b>facing you</b>, so the legs read E B C from left to right → <b>E e6, B e7, C e8</b>. The emitter (E) must land in column 6.<ul class="check" style="margin:8px 0 0"><li><b>Using the BC337 from your kit instead?</b> Its legs read C B E with the flat side facing you, so it goes in the <b>other way round</b>: flat side <b>facing away</b> from you (toward row j) → still E e6, B e7, C e8. Most plastic 2N2222 / 2N2222A / PN2222A parts are E B C, but one maker's <b>P2N2222A</b> is C B E (put that one in like the BC337). A metal-can 2N2222 has a small tab: the leg next to the tab is E, then B, then C.</li><li><b>To be sure of any transistor:</b> set a multimeter to diode test, put the red probe on the middle leg (B) and the black probe on each outer leg: both read about 0.6–0.7 V, and the <b>slightly higher</b> reading is the emitter.</li><li><b>Motors hum but the weight does not turn?</b> The transistor is almost always in the wrong way round: it then passes only a trickle. Turn it round in the same three holes.</li></ul><p style="margin:8px 0 0">Keep the BC547 as a spare: it is too small for two motors. Do not use BC557, BC559 or BC327 here: they are PNP. The diode's stripe (cathode) always goes in the <b>+ rail</b>.</p></div>
+<h3 id="transistors">Other transistors that work</h3>
+<p class="lede" style="margin-bottom:8px">Q1 carries <b>both</b> motors: a small vibration motor draws about 80 mA running and more for a moment when it starts, so about 160 mA together, with peaks above that. Use a small <b>NPN</b> transistor rated for at least about 500 mA, with the same resistor and diode. Pin order is with the flat side facing you and the legs down; the emitter always goes in column 6. Pin order can differ between makers, so check the datasheet for the part number printed on yours.</p>
+<table class="stack"><thead><tr><th>Part</th><th>Max current</th><th>Pins (flat side facing you)</th><th>How to fit it</th></tr></thead><tbody>
+<tr><td><b>2N2222A / PN2222A</b> (in your kit)</td><td class="n">600–800 mA</td><td>E B C</td><td>Your Q1. Flat side facing you: E e6, B e7, C e8.</td></tr>
+<tr><td><b>BC337</b> (in your kit)</td><td class="n">800 mA</td><td>C B E</td><td>Flat side away from you, so E lands in column 6.</td></tr>
+<tr><td><b>2N4401</b></td><td class="n">600 mA</td><td>E B C</td><td>Same holes and way round as the 2N2222.</td></tr>
+<tr><td><b>S8050</b></td><td class="n">500 mA</td><td>E B C (most makers)</td><td>Same as the 2N2222; check the datasheet for your maker.</td></tr>
+<tr><td><b>2N3904</b></td><td class="n">200 mA</td><td>E B C</td><td>Not for two motors: only one motor per transistor.</td></tr>
+<tr><td><b>BC547 / BC548</b> (spare in your kit)</td><td class="n">100 mA</td><td>C B E</td><td>Not for two motors: one motor alone already runs it at its limit.</td></tr>
+<tr><td><b>ULN2003 board</b></td><td class="n">500 mA per channel</td><td>module</td><td>Replaces the transistor, resistor and diode: D5 → IN1, both motor reds → OUT1, both motor blues → +5 V, board GND → GND.</td></tr>
+</tbody></table>
+<p style="margin:10px 0 4px"><b>Will not work here:</b> PNP transistors such as 2N2907, 2N3906, BC557 and S8550. They switch the other way round. A small N-channel MOSFET such as the 2N7000 also works, but its pins are S G D: S goes where E was, G where B was, D where C was. Use 220 Ω instead of 1 kΩ, and add 10 kΩ from G to GND.</p>
+<h3 id="motor-driver">How the vibration motors are wired</h3>
+<p class="lede" style="margin-bottom:8px">The Arduino pin never powers the motors itself. Both motor blue wires sit on +5 V all the time, both red wires go to the transistor, and Arduino D5 only switches the transistor on through the 1 kΩ resistor. When the transistor is on, it connects both red wires to GND and both motors run together.</p>
+<figure>
+<div class="map" style="background:var(--bg)"><svg viewBox="0 0 900 330" role="img" aria-label="Motor driver for both motors: Arduino D5 through 1 kilo-ohm R1 to the base of transistor Q1; both motor blue wires to +5 V, both motor red wires to the Q1 collector in column 8, Q1 emitter to GND, diode D1 across the motors with its stripe on +5 V" style="color:var(--ink);min-width:740px">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<line x1="360" y1="50" x2="740" y2="50" stroke="#d7261e" stroke-width="5" stroke-linecap="round"/>
+<text x="740" y="38" font-size="13" text-anchor="end" fill="currentColor">+5 V (bottom rail +)</text>
+<rect x="20" y="205" width="112" height="50" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="76" y="235" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor">Arduino D5</text>
+<line x1="132" y1="230" x2="250" y2="230" stroke="#f08a00" stroke-width="5"/>
+<text x="191" y="219" font-size="12" text-anchor="middle" fill="currentColor">wire 5 → a3</text>
+<rect x="250" y="220" width="90" height="20" rx="8" fill="#dcc596" stroke="#8a7650"/>
+<rect x="266" y="220" width="5" height="20" fill="#7a3b10"/><rect x="278" y="220" width="5" height="20" fill="#111"/><rect x="290" y="220" width="5" height="20" fill="#d7261e"/><rect x="322" y="220" width="5" height="20" fill="#c9a227"/>
+<text x="295" y="262" font-size="12" text-anchor="middle" fill="currentColor">R1 1 kΩ (c3 – c7)</text>
+<line x1="340" y1="230" x2="452" y2="230" stroke="#8d9196" stroke-width="3"/>
+<text x="400" y="219" font-size="12" text-anchor="middle" fill="currentColor">base e7</text>
+<circle cx="470" cy="230" r="28" fill="none" stroke="currentColor" stroke-width="2"/>
+<line x1="452" y1="214" x2="452" y2="246" stroke="currentColor" stroke-width="4"/>
+<line x1="452" y1="222" x2="470" y2="204" stroke="currentColor" stroke-width="2.5"/>
+<line x1="470" y1="204" x2="470" y2="190" stroke="currentColor" stroke-width="2.5"/>
+<line x1="452" y1="238" x2="470" y2="256" stroke="currentColor" stroke-width="2.5" marker-end="url(#arr)"/>
+<line x1="470" y1="256" x2="470" y2="278" stroke="currentColor" stroke-width="2.5"/>
+<text x="510" y="226" font-size="13" font-weight="700" fill="currentColor">Q1 2N2222 (NPN)</text>
+<text x="510" y="244" font-size="12" fill="currentColor">E e6 · B e7 · C e8</text>
+<line x1="450" y1="280" x2="490" y2="280" stroke="currentColor" stroke-width="2.5"/>
+<line x1="458" y1="286" x2="482" y2="286" stroke="currentColor" stroke-width="2.5"/>
+<line x1="465" y1="292" x2="475" y2="292" stroke="currentColor" stroke-width="2.5"/>
+<text x="500" y="290" font-size="12" fill="currentColor">emitter → wire 6 → rail − col 6 (GND)</text>
+<line x1="470" y1="190" x2="470" y2="172" stroke="#8d9196" stroke-width="3"/>
+<line x1="360" y1="172" x2="740" y2="172" stroke="#8d9196" stroke-width="3" stroke-linecap="round"/>
+<circle cx="470" cy="172" r="4.5" fill="currentColor"/>
+<circle cx="540" cy="172" r="4.5" fill="currentColor"/>
+<text x="560" y="194" font-size="12" fill="currentColor">column 8 = Q1 collector</text>
+<line x1="360" y1="172" x2="360" y2="150" stroke="#d7261e" stroke-width="5"/>
+<circle cx="360" cy="122" r="28" fill="#c9cdd2" stroke="#6b7177" stroke-width="2"/>
+<text x="360" y="127" font-size="14" font-weight="700" text-anchor="middle" fill="#222">M1</text>
+<line x1="360" y1="94" x2="360" y2="50" stroke="#1f5fd6" stroke-width="5"/>
+<text x="345" y="164" font-size="12" text-anchor="end" fill="currentColor">M1 red → c8 (wire 7)</text>
+<text x="345" y="67" font-size="12" text-anchor="end" fill="currentColor">M1 blue → rail + col 9</text>
+<text x="345" y="85" font-size="12" text-anchor="end" fill="currentColor">(wire 8)</text>
+<line x1="540" y1="172" x2="540" y2="150" stroke="#d7261e" stroke-width="5"/>
+<circle cx="540" cy="122" r="28" fill="#c9cdd2" stroke="#6b7177" stroke-width="2"/>
+<text x="540" y="127" font-size="14" font-weight="700" text-anchor="middle" fill="#222">M2</text>
+<line x1="540" y1="94" x2="540" y2="50" stroke="#1f5fd6" stroke-width="5"/>
+<text x="555" y="164" font-size="12" fill="currentColor">M2 red → d8 (wire 11)</text>
+<text x="555" y="67" font-size="12" fill="currentColor">M2 blue → rail + col 10</text>
+<text x="555" y="85" font-size="12" fill="currentColor">(wire 12)</text>
+<line x1="740" y1="172" x2="740" y2="135" stroke="#8d9196" stroke-width="3"/>
+<polygon points="726,135 754,135 740,101" fill="currentColor"/>
+<line x1="725" y1="98" x2="755" y2="98" stroke="#c8c8c8" stroke-width="5"/>
+<line x1="740" y1="96" x2="740" y2="50" stroke="#8d9196" stroke-width="3"/>
+<text x="760" y="112" font-size="13" font-weight="700" fill="currentColor">D1 1N4007</text>
+<text x="760" y="130" font-size="12" fill="currentColor">b8 → rail + col 8</text>
+<text x="760" y="147" font-size="12" fill="currentColor">stripe toward +5 V</text>
+</svg></div>
+<figcaption>Holes in the same column (a–e) are joined inside the breadboard, so <b>e8</b> (Q1 collector), <b>b8</b> (D1), <b>c8</b> (motor 1 red) and <b>d8</b> (motor 2 red) are one connection point. The two motors are wired in parallel, so they always run together and at the same strength; the main sketch tells head-level and ground obstacles apart by rhythm instead (double pulses for head level, single pulses for the ground), faster and stronger as the obstacle gets closer. A motor runs either way round, so swapping its red and blue only changes the spin direction, but keep the diode stripe on +5 V.</figcaption>
+</figure>
+<div class="grid2" style="margin-top:18px">
+<div>
+<h3 style="margin-top:0">The two motors, step by step</h3>
+<table class="stack"><thead><tr><th>Wire</th><th>From</th><th>To</th></tr></thead><tbody>
+<tr><td class="n"><span class="w" style="background:#d7261e"></span><b>Red</b></td><td>Motor 1</td><td>Breadboard <b>c8</b> (wire 7): the Q1 collector column (e8)</td></tr>
+<tr><td class="n"><span class="w" style="background:#1f5fd6"></span><b>Blue</b></td><td>Motor 1</td><td><b>Bottom rail +</b>, column 9 (wire 8): always on +5 V</td></tr>
+<tr><td class="n"><span class="w" style="background:#d7261e"></span><b>Red</b></td><td>Motor 2</td><td>Breadboard <b>d8</b> (wire 11): the same column, next to motor 1 red</td></tr>
+<tr><td class="n"><span class="w" style="background:#1f5fd6"></span><b>Blue</b></td><td>Motor 2</td><td><b>Bottom rail +</b>, column 10 (wire 12): always on +5 V</td></tr>
+</tbody></table>
+</div>
+<div>
+<h3 style="margin-top:0">The shared driver (Q1), step by step</h3>
+<table class="stack"><thead><tr><th>Wire</th><th>From</th><th>To</th></tr></thead><tbody>
+<tr><td class="n"><span class="w" style="background:#f08a00"></span>Wire 5</td><td>Arduino <a href="#pin-D5">D5</a></td><td><b>a3</b>, then R1 1 kΩ (c3 to c7) to the Q1 base (e7)</td></tr>
+<tr><td class="n"><span class="w" style="background:#1d1d1d"></span>Wire 6</td><td>Q1 emitter column (b6)</td><td><b>Bottom rail −</b>, column 6 (GND)</td></tr>
+<tr><td class="n">Diode D1</td><td>b8</td><td>Bottom rail +, column 8, <b>stripe toward +</b></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="note"><b>How it works.</b> The motor red wires do not go to an Arduino pin. When D5 goes HIGH, a small current (about 4 mA) flows through the 1 kΩ resistor into the Q1 base. The transistor switches on and connects both motor red wires to GND, so current flows from +5 V through both motors (about 80 mA each, 160 mA together) and they vibrate. The Arduino pin only carries the small base current, never the motor current: that is why the transistor and resistor are needed. <b>If the motors feel weak</b> with both running, change R1 to 470 Ω (about 9 mA, see <a href="#base-resistor">other values for R1</a>).
+<p style="margin:8px 0 0"><b>Why b8, c8, d8 and e8 are one point:</b> the five holes a to e in one breadboard column are joined inside the breadboard, so both motor red wires, the transistor collector and the diode all meet at column 8. <b>Swapping red and blue</b> only changes which way a motor spins; it vibrates either way. The diode stripe must still face +5 V.</p>
+<p style="margin:8px 0 0"><b>The capacitors keep the 5 V steady.</b> C1 (470 µF, bottom rails, column 11) and C2 (100 µF, column 20) supply the motors' sudden current. On this stick, without them the 5 V fell to about 4.2 V while the motors ran and the ultrasonic sensors heard fake echoes at 40–90 cm; with them it holds at about 5.2 V and the fake echoes are gone. The main sketch also pings only once the motors have been off for 15 ms, as a safety margin.</p></div>
+
+<h3 id="motor-steps">Build the motor driver, step by step</h3>
+<p class="lede" style="margin-bottom:8px">Do the steps in order: first the driver and motor 1, then motor 2 joins the same driver. Tick each step as you finish it (saved in this browser).</p>
+<table class="stack" id="motortable"><thead><tr><th>#</th><th>Do this</th><th>Holes</th><th>Done</th></tr></thead><tbody>
+<tr><td class="n"><b>1</b></td><td>Power off: unplug the USB cable and unclip the 9 V battery.</td><td>—</td><td class="chk"><label><input type="checkbox" data-ms="0-1" aria-label="Step 1 done"></label></td></tr>
+<tr><td class="n"><b>2</b></td><td>Transistor Q1: put it in so the legs read E, B, C from left to right. <b>2N2222: flat side facing you.</b> A BC337 goes in the other way round (flat side facing away, toward row j).</td><td>e6 · e7 · e8</td><td class="chk"><label><input type="checkbox" data-ms="1-1" aria-label="Step 2 done"></label></td></tr>
+<tr><td class="n"><b>3</b></td><td>R1, 1 kΩ resistor (brown, black, red), either way round. 470 Ω gives the two motors more margin.</td><td>c3 – c7</td><td class="chk"><label><input type="checkbox" data-ms="2-1" aria-label="Step 3 done"></label></td></tr>
+<tr><td class="n"><b>4</b></td><td>Signal wire from the Arduino.</td><td>D5 → a3 (wire 5, orange)</td><td class="chk"><label><input type="checkbox" data-ms="3-1" aria-label="Step 4 done"></label></td></tr>
+<tr><td class="n"><b>5</b></td><td>Short black wire from the emitter column to GND.</td><td>b6 → rail − col 6 (wire 6)</td><td class="chk"><label><input type="checkbox" data-ms="4-1" aria-label="Step 5 done"></label></td></tr>
+<tr><td class="n"><b>6</b></td><td>Diode D1, 1N4007: plain end in the transistor column, <b>striped end in the + rail</b>.</td><td>b8 → rail + col 8</td><td class="chk"><label><input type="checkbox" data-ms="5-1" aria-label="Step 6 done"></label></td></tr>
+<tr><td class="n"><b>7</b></td><td>Motor 1 <b>red</b> wire.</td><td>c8 (wire 7)</td><td class="chk"><label><input type="checkbox" data-ms="6-1" aria-label="Step 7 done"></label></td></tr>
+<tr><td class="n"><b>8</b></td><td>Motor 1 <b>blue</b> wire.</td><td>rail + col 9 (wire 8)</td><td class="chk"><label><input type="checkbox" data-ms="7-1" aria-label="Step 8 done"></label></td></tr>
+<tr><td class="n"><b>9</b></td><td>Motor 2 <b>red</b> wire: the same column as motor 1 red.</td><td>d8 (wire 11)</td><td class="chk"><label><input type="checkbox" data-ms="d5-m2-red" aria-label="Step 9 done"></label></td></tr>
+<tr><td class="n"><b>10</b></td><td>Motor 2 <b>blue</b> wire.</td><td>rail + col 10 (wire 12)</td><td class="chk"><label><input type="checkbox" data-ms="d5-m2-blue" aria-label="Step 10 done"></label></td></tr>
+<tr><td class="n"><b>11</b></td><td>Capacitors: <b>long leg in the + rail, striped leg in the − rail</b>, each pair of legs in the same column.</td><td>C1 470 µF col 11 · C2 100 µF col 20</td><td class="chk"><label><input type="checkbox" data-ms="d5-caps" aria-label="Step 11 done"></label></td></tr>
+<tr><td class="n"><b>12</b></td><td>Check every column before power: each must hold exactly the parts listed below the table.</td><td>cols 3, 6, 7, 8</td><td class="chk"><label><input type="checkbox" data-ms="8-1" aria-label="Step 12 done"></label></td></tr>
+<tr><td class="n"><b>13</b></td><td>Test: plug in USB, upload SmartStick_Calibration, open the Serial Monitor (9600, Newline) and type <b>o</b>.</td><td>both motors run for 1 s, first in the sequence; the capacitors stay cold</td><td class="chk"><label><input type="checkbox" data-ms="9-1" aria-label="Step 13 done"></label></td></tr>
+</tbody></table>
+<p style="margin:10px 0 4px"><b>Column check (step 12):</b> column 3 = R1 + wire 5 · column 6 = emitter + wire 6 · column 7 = base + other end of R1 · column 8 = collector + diode + <b>both</b> motor reds (c8 and d8).</p>
+<ul class="check" style="margin-top:6px">
+<li><b>2N2222 and BC337 go in opposite ways round</b> (flat side facing you for the 2N2222, away for the BC337). For other parts see <a href="#transistors">Other transistors that work</a>. Whatever you use, the emitter must be in column 6.</li>
+<li><b>Motor wires too thin for the breadboard:</b> twist each one around the pin of a male jumper wire and tape it, or solder it to the jumper.</li>
+<li><b>If the transistor gets warm, or the motors run non-stop:</b> unplug at once. The diode is usually the wrong way round (stripe not on the + rail), or the transistor emitter and collector are swapped.</li>
+<li><b>If the motors hum but do not turn, or nothing runs at step 13:</b> turn the transistor round, then check that wire 6 really reaches the − rail, that the resistor sits in c7 (the base column), and that the rails have 5 V (build step 2).</li>
+<li><b>If only one motor runs:</b> its red wire is not in column 8 (rows a–e), or its blue wire is not on the + rail.</li>
+<li><b>If a capacitor gets warm:</b> unplug at once; it is in backwards.</li>
+</ul>
+<script>
+{
+const MK='smartstick-motor-steps';let ms={};try{ms=JSON.parse(localStorage.getItem(MK)||'{}')}catch(e){ms={}}
+const mt=document.getElementById('motortable');
+const msync=()=>{mt.querySelectorAll('input[data-ms]').forEach(c=>{c.checked=!!ms[c.dataset.ms];c.closest('td').style.background=c.checked?'var(--soft)':'';});try{localStorage.setItem(MK,JSON.stringify(ms))}catch(e){}};
+mt.addEventListener('change',e=>{const c=e.target;if(c.dataset&&c.dataset.ms){ms[c.dataset.ms]=c.checked;msync();}});
+msync();
+}
+</script>
+<h3 id="resistors">Resistors you must not skip</h3>
+<p class="lede" style="margin-bottom:8px">Red rows protect the Arduino or a transistor: leaving them out can damage parts. The yellow rows are needed for the light sensor and the low-battery beep to work at all.</p>
+<table class="stack rtable"><thead><tr><th>Resistor</th><th>Where it goes</th><th>What it does</th><th>Without it</th></tr></thead><tbody>
+<tr class="crit"><td><span class="rbadge crit">Critical</span><br><b>R1</b>, 1 kΩ<br>(motor driver base)</td><td><a href="#pin-D5">D5</a> → R1 (c3–c7) → Q1 base</td><td>Limits the current from the Arduino pin into the transistor base to about 4 mA, enough to switch both motors (about 160 mA together). 470 Ω (about 9 mA) gives more margin.</td><td><b>Can damage the Arduino pin and the transistor.</b> The base behaves like a diode to GND, so the pin is almost shorted.</td></tr>
+<tr class="req"><td><span class="rbadge req">Required</span><br><b>R3</b>, 10 kΩ<br>(LDR pull-down)</td><td><a href="#pin-A1">A1</a> point (c23) → GND</td><td>Forms the light divider with the LDR: 5V → LDR → A1 → 10 kΩ → GND.</td><td>No damage, but A1 reads about 1023 in any light, so the torch never turns on.</td></tr>
+<tr class="req"><td><span class="rbadge req">Required</span><br><b>Voltage sensor module</b><br>(30 kΩ + 7.5 kΩ built in)</td><td>Battery + (wire 18 from h25) → module VCC screw terminal; module S → <a href="#pin-A2">A2</a>; module − → GND</td><td>Its own two resistors divide the pack voltage by 5: a fresh 9 V battery (about 9.5 V) gives about 1.9 V at A2, and the main sketch beeps when the pack runs low. No extra resistors are needed.</td><td>No damage, but the stick cannot warn you about low batteries: A2 reads 0, which the sketch takes as "no battery". The battery goes into the screw terminal, never onto the 3-pin header.</td></tr>
+</tbody></table>
+<h3 id="base-resistor">No 1 kΩ? Other values for R1</h3>
+<p class="lede" style="margin-bottom:8px">A resistor between the Arduino pin and the transistor base is required, but its value is flexible. It sets the base current: enough to switch both motors fully on, low enough to keep the Arduino pin safe (40 mA absolute maximum, 20 mA recommended).</p>
+<table class="stack"><thead><tr><th>Value</th><th>Colour bands</th><th>Base current</th><th>Use it?</th></tr></thead><tbody>
+<tr><td class="n"><b>470 Ω</b></td><td>yellow violet brown</td><td class="n">≈ 9 mA</td><td>Yes, the most margin for two motors</td></tr>
+<tr><td class="n"><b>680 Ω</b></td><td>blue grey brown</td><td class="n">≈ 6 mA</td><td>Yes</td></tr>
+<tr><td class="n"><b>1 kΩ</b></td><td>brown black red</td><td class="n">≈ 4.3 mA</td><td>Yes (the plan value)</td></tr>
+<tr><td class="n"><b>1.5 kΩ</b></td><td>brown green red</td><td class="n">≈ 2.9 mA</td><td>Low for two motors: they may run weaker</td></tr>
+<tr><td class="n"><b>2.2 kΩ</b></td><td>red red red</td><td class="n">≈ 2 mA</td><td>No: too little for two motors</td></tr>
+<tr><td class="n">220–330 Ω</td><td>red red brown / orange orange brown</td><td class="n">13–20 mA</td><td>Works, but loads the pin more than needed</td></tr>
+<tr><td class="n">4.7 kΩ and up</td><td>yellow violet red …</td><td class="n">≤ 1 mA</td><td>No: the transistor does not switch fully on, the motor is weak and the transistor warms up</td></tr>
+<tr><td class="n">Below 220 Ω, or no resistor</td><td>—</td><td class="n">40 mA or more</td><td><b>No: can damage the Arduino pin and the transistor</b></td></tr>
+</tbody></table>
+<p style="margin:10px 0 4px"><b>Make one from two resistors:</b> two 470 Ω in series ≈ 940 Ω; 330 Ω + 680 Ω in series ≈ 1 kΩ; two 2.2 kΩ side by side (parallel) ≈ 1.1 kΩ. With both motors on Q1, any total between 470 Ω and 1 kΩ is best. The same range works for the 2N2222 and the BC337.</p>
+<p style="margin:12px 0 4px"><b>Also critical, but not a resistor:</b> the 1N4007 diode <b>D1</b> across the motors (stripe on +). It absorbs the voltage spike when the motors switch off; without it the transistor can fail. One diode covers both motors, because they are wired in parallel.</p>
+<p style="margin:12px 0 4px"><b>Polarized too: capacitors C1 and C2.</b> Long leg in the + rail, striped leg in the − rail. In backwards they get hot and can burst. Their voltage ratings (25 V and 16 V) only have to be above 5 V.</p>
+<p style="margin:12px 0 4px"><b>Critical for the 9 V battery: VIN only.</b> The 9 V goes to the Arduino <b>VIN</b> pin (wire 19 from g25), where the Uno's regulator turns it into 5 V. <b>Never connect it to the + rails or the 5V pin</b>: 9 V there burns the Uno and every sensor. The rails get their 5 V from the Uno's 5V pin through wire 1. Leave column 25 free of diodes: the two 1N4007 from the earlier AA version would pass about 7.6 V into the + rail. VIN has no reverse-polarity protection, but the snap clip fits the battery only one way (red is +). USB may stay plugged in: with more than about 6.6 V on VIN the Uno takes its power from VIN by itself. The power bank board JX-887Y is <b>not used</b>.</p>
+<p style="margin:12px 0 4px"><b>No resistor needed</b> for these parts:</p>
+<ul class="check" style="margin-top:0">
+<li><b>Cancel button:</b> the code turns on the Arduino's own pull-up on D2 (<code>INPUT_PULLUP</code>). Wire it only to D2 and GND, never to 5V.</li>
+<li><b>Ultrasonic sensors, IR sensor, touch sensor, tilt module, water sensor, LED module:</b> these are modules with their resistors already on the board. Connect them straight to the pins shown.</li>
+<li><b>Buzzer:</b> a typical 5 V active buzzer draws about 20–30 mA and can go straight to D13. A 100 Ω resistor in series is optional; it keeps the pin current lower and makes it a little quieter.</li>
+<li><b>Vibration motors:</b> no resistor in series with the motors. The current is set by the motor itself, switched by the transistor.</li>
+</ul>
+</div></section>
+
+<section class="band" id="pins" style="background:var(--soft)"><div class="wrap">
+<div class="unohead"><img class="pic" src="component_pics/arduino_uno.png" alt="Arduino Uno" width="480" height="360"><div><h2>Arduino Uno pins</h2>
+<p class="lede">Every pin in use, in header order. Nothing goes on D0 or D1, because those carry USB serial.</p></div></div>
+<table class="stack"><thead><tr><th>Pin</th><th>Connects to</th><th>Wire</th><th>Code name</th></tr></thead><tbody id="uno"></tbody></table>
+</div></section>
+
+<section class="band" id="modules"><div class="wrap">
+<h2>Modules on the stick</h2>
+<p class="lede">What each part looks like and where it mounts (pictures and positions from the 3D model) and where each of its pins goes. Lengths are cable runs from the control box, with about 5 cm of slack included. Heights are measured from the ground with the stick upright.</p>
+<div class="prog"><div class="bar"><span id="mbar"></span></div><span id="mtxt">0 connections done</span><button id="msave" type="button">Save to .txt</button><button id="mreset" type="button">Clear ticks</button><span id="msavemsg" class="savemsg" aria-live="polite"></span></div>
+<table class="stack" id="modtable"><thead><tr><th style="width:200px">Module</th><th>Mount</th><th>Done</th><th>Pin</th><th>Connects to</th><th>Wire</th></tr></thead><tbody id="mods"></tbody></table>
+<div class="note" id="button-note"><b>Your cancel button latches (6-pin self-locking DPDT).</b> Each row of 3 pins is one switch: the <b>middle pin is common</b>, and it connects to one outer pin when the button is up and to the other outer pin when it is pushed in. Pins are numbered from the top with the indent at the top: <b>1, 2, 3</b> down the left side (NC1, COM1, NO1) and <b>6, 5, 4</b> down the right side (NC2, COM2, NO2). Seen from the bottom, the sides swap. Wire <b>pin 2 (COM1) to D2</b> and <b>pin 3 (NO1) to GND</b>, and leave 1, 4, 5 and 6 free. With NO1, D2 reads LOW only while the button is locked in. Pin 1 (NC1) would also work with the main sketch, but the Serial Monitor would then show the opposite state.
+<p style="margin:10px 0 6px"><b>No code change needed.</b> The main sketch (<code>Arduino/SmartStick/SmartStick.ino</code>) already counts every steady change of D2 as one press, so each press of the latching button cancels the alarm, and a button that is already locked in at power-on does not count as a press.</p>
+<p style="margin:8px 0 0">In the calibration sketch (<b>m</b>), <b>Btn</b> stays at PRESSED while the button is latched. That is normal.</p>
+</div>
+</div></section>
+
+<section class="band" id="steps" style="background:var(--soft)"><div class="wrap">
+<h2>Build steps</h2>
+<p class="lede">Keep the battery unplugged until step 9. Power the Uno from USB, and test each step before you start the next one, so that any fault stays easy to find. Ticks are saved in this browser only.</p>
+<div class="prog"><div class="bar"><span id="barfill"></span></div><span id="progtxt">0 of 11 done</span><button id="reset" type="button">Clear ticks</button></div>
+<ol class="steps" id="steplist"></ol>
+</div></section>
+
+<section class="band" id="checks"><div class="wrap">
+<h2>Before the first battery power-on</h2>
+<ul class="check">
+<li><b>No short:</b> if you have a multimeter, set it to continuity and probe the + and − rails: it must <b>not</b> beep. Without one, look along both rails for a wire or a leg that bridges + and −.</li>
+<li><b>Check the battery first:</b> connect it only to the voltage sensor (battery + to its VCC screw, battery − to its GND screw, S to A2, − to GND), plug in USB, upload the calibration sketch and type <b>m</b>. <b>Batt</b> should read about 9 V (a fresh 9 V alkaline gives 9.3–9.6 V; below about 7.5 V it is nearly used up).</li>
+<li><b>9 V to VIN only:</b> no diodes in column 25, and nothing from column 25 goes into the + rails. Wire 19 goes from g25 to the Arduino VIN pin, never to the 5V pin.</li>
+<li><b>Power bank board:</b> not used. Never connect the 9 V battery to it: its battery pads take 4.2 V at most.</li>
+<li><b>Uploading:</b> the 9 V can stay connected. With more than about 6.6 V on VIN the Uno takes its power from VIN and not from USB, so the two supplies never push against each other.</li>
+<li><b>Diode D1:</b> stripe in the + rail. <b>Transistor Q1:</b> E in column 6, with its E jumper (wire 6) going to the − rail. Both motor red wires in column 8 (c8 and d8). <b>Capacitors C1 and C2:</b> striped leg in the − rail.</li>
+<li><b>Voltage sensor:</b> the battery + (wire 18) goes into its screw terminal (VCC), never onto the S pin. A2 then sees one fifth of the battery voltage: 9.5 V gives 1.9 V.</li>
+<li><b>Water sensor</b> + goes to A3, not to 5 V. The code powers it only while it reads, which stops the traces corroding.</li>
+<li><b>Clip the battery on:</b> the stick beeps twice when it is ready. Change the battery when it gives the low-battery beep.</li>
+</ul>
+<div class="note"><b>Power budget (estimate).</b> The 9 V battery feeds VIN, and the Uno's regulator makes the 5 V for the rails. The regulator turns the extra 4 V into heat: with the torch at 60 % and the motors running it gets hot, so a dimmer torch is kinder to it. With everything on at once (Uno about 50 mA, ultrasonics 30 mA, two motors about 160 mA, LED module at 60 % about 200 mA, buzzer and sensors about 50 mA) the stick draws roughly 0.5 A. A 9 V alkaline holds about 550 mAh at small loads and much less at this current: expect roughly 1–2 hours of normal use with the torch mostly off, and less with the torch on. The torch is the biggest load, so a lower <code>LED_BRIGHTNESS</code> in the main sketch makes the battery last longer. <b>Low-battery beep:</b> 1 long low beep every minute once the battery is below 7.2 V (change it soon), 3 long beeps every 20 s below 6.7 V (change it now: below about 6.5 V the regulator can no longer hold 5 V). In silent mode these are vibration pulses. The Serial Monitor shows the battery voltage as <b>Batt</b>.</div>
+<div class="note"><b>Make it walk-proof.</b> Breadboard jumpers loosen with vibration. Once everything tests well, add a drop of hot glue on each module's header, zip-tie the cables to the stick every 10–15 cm, and leave a loop of slack where the cables enter the box. For a final build, move the circuit to a soldered protoboard using the same layout.</div>
+</div></section>
+
+<footer class="band"><div class="wrap">Matches the pin map in the main sketch and the calibration sketch, and the 3D model <code>SmartStick_Prototype.blend</code>. Wire colours are a suggestion: any colour works if you keep red for 5 V and black for GND.</div></footer>
+
+<script>
+{
+const COL={red:'#d7261e',black:'#1d1d1d',orange:'#f08a00',white:'#f6f6f6',green:'#1f9d3a',blue:'#1f5fd6',purple:'#7b3fc4',yellow:'#e8b800',brown:'#7a4a1e'};
+const NAME={red:'Red',black:'Black',orange:'Orange',white:'White',green:'Green',blue:'Blue',purple:'Purple',yellow:'Yellow',brown:'Brown'};
+const X=c=>55+(c-1)*30.5;
+const Y={tp:105,tm:128,j:175,i:197,h:219,g:241,f:263,e:305,d:327,c:349,b:371,a:393,bp:435,bm:458};
+const RN={tp:'top rail +',tm:'top rail −',bp:'bottom rail +',bm:'bottom rail −'};
+const hole=(r,c)=>RN[r]?`${RN[r]}, col ${c}`:`${r}${c}`;
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const sw=c=>`<span class="w" style="background:${COL[c]}"></span>${NAME[c]}`;
+
+/* wires: n, from hole, path points, colour, destination, badge position */
+const B=525,T=40;
+const W=[
+ {n:1,r:'bp',c:1,col:'red',to:'Arduino 5V',p:[[X(1),Y.bp],[X(1),B-12]],b:[X(1),B]},
+ {n:2,r:'bm',c:2,col:'black',to:'Arduino GND (power header)',p:[[X(2),Y.bm],[X(2),B-12]],b:[X(2),B]},
+ {n:3,r:'bp',c:30,col:'red',to:'top rail +, col 30 (joins the + rails)',p:[[X(30),Y.bp],[968,Y.bp],[968,Y.tp],[X(30),Y.tp]],b:[968,250]},
+ {n:4,r:'bm',c:29,col:'black',to:'top rail −, col 29 (joins the − rails)',p:[[X(29),Y.bm],[952,Y.bm],[952,Y.tm],[X(29),Y.tm]],b:[952,330]},
+ {n:5,r:'a',c:3,col:'orange',to:'Arduino D5 (both motors PWM)',p:[[X(3),Y.a],[X(3),B-12]],b:[X(3),B]},
+ {n:6,r:'b',c:6,col:'black',to:'bottom rail −, col 6 (Q1 emitter)',p:[[X(6),Y.b],[X(6),Y.bm]],b:[X(6)-16,414]},
+ {n:7,r:'c',c:8,col:'red',to:'Motor 1 red lead',p:[[X(8),Y.c],[X(8)+15,Y.c+11],[X(8)+15,B-28],[X(8),B-12]],b:[X(8),B]},
+ {n:8,r:'bp',c:9,col:'blue',to:'Motor 1 blue lead',p:[[X(9),Y.bp],[X(9),B-12]],b:[X(9),B]},
+ /* wires 9 and 10 are not used: numbers kept */
+ {n:11,r:'d',c:8,col:'red',to:'Motor 2 red lead (shares Q1 with motor 1)',p:[[X(8),Y.d],[X(8)-15,Y.d+11],[X(8)-15,B-28],[X(7),B-12]],b:[X(7),B]},
+ {n:12,r:'bp',c:10,col:'blue',to:'Motor 2 blue lead',p:[[X(10),Y.bp],[X(10),B-12]],b:[X(10),B]},
+ {n:13,r:'a',c:23,col:'green',to:'Arduino A1 (light level)',p:[[X(23),Y.a],[X(23),B-12]],b:[X(23),B]},
+ {n:14,r:'b',c:23,col:'green',to:'LDR leg 2',p:[[X(23),Y.b],[X(23)+15,Y.b+11],[X(23)+15,B-24],[X(24),B-12]],b:[X(24),B]},
+ {n:15,r:'tp',c:3,col:'red',to:'LDR leg 1',p:[[X(3),Y.tp],[X(3),T+12]],b:[X(3),T]},
+ {n:16,r:'j',c:25,col:'red',to:'9 V battery + (red wire of the snap clip)',p:[[X(25),Y.j],[X(25)+15,Y.j-11],[X(25)+15,T+24],[X(26),T+12]],b:[X(26),T]},
+ {n:17,r:'bm',c:26,col:'black',to:'9 V battery − (black wire of the snap clip)',p:[[X(26),Y.bm],[X(26),B-12]],b:[X(26),B]},
+ {n:18,r:'h',c:25,col:'red',to:'Voltage sensor VCC screw terminal (battery +)',p:[[X(25),Y.h],[X(25)-15,Y.h-11],[X(25)-15,T+24],[X(24),T+12]],b:[X(24),T]},
+ {n:19,r:'g',c:25,col:'red',to:'Arduino VIN (battery +, never to the + rails)',p:[[X(25),Y.g],[X(25)+15,Y.g+11],[X(25)+15,B-24],[X(25),B-12]],b:[X(25),B]},
+];
+const P=[
+ {id:'R1',v:'1 kΩ (brown black red)',h:'c3 – c7',k:'res',a:['c',3],z:['c',7],bands:['#7a3b10','#111','#d7261e','#c9a227']},
+ {id:'Q1',v:'2N2222 NPN, flat side facing you',h:'e6 (E), e7 (B), e8 (C)',k:'tr',a:['e',6]},
+ {id:'D1',v:'1N4007, stripe on +',h:'b8 – bottom rail + col 8',k:'di',a:['b',8],z:['bp',8]},
+ {id:'C1',v:'470 µF electrolytic, 25 V (supply capacitor)',h:'bottom rail + col 11 (long leg) – bottom rail − col 11 (striped leg)',k:'cap',a:['bp',11],z:['bm',11]},
+ {id:'C2',v:'100 µF electrolytic, 16 V (supply capacitor)',h:'bottom rail + col 20 (long leg) – bottom rail − col 20 (striped leg)',k:'cap',a:['bp',20],z:['bm',20]},
+ {id:'R3',v:'10 kΩ (brown black orange)',h:'c23 – bottom rail − col 23',k:'res',a:['c',23],z:['bm',23],bands:['#7a3b10','#111','#f08a00','#c9a227']},
+];
+
+/* hover info: what sits in each strip of joined holes */
+const HN=(r,c)=>RN[r]?`${RN[r]} col ${c}`:`${r}${c}`;
+const strip=(r,c)=>RN[r]?r:('abcde'.includes(r)?`${c}L`:`${c}U`);
+const OCC={};const occ=(r,c,t)=>{const k=strip(r,c);(OCC[k]=OCC[k]||[]).push(`${t} (${HN(r,c)})`);};
+P.forEach(p=>{if(p.k==='res'){occ(p.a[0],p.a[1],`${p.id} ${p.v.split(' (')[0]} resistor`);occ(p.z[0],p.z[1],`${p.id} other leg`);}
+ else if(p.k==='di'){occ(p.a[0],p.a[1],`${p.id} diode, plain end`);occ(p.z[0],p.z[1],`${p.id} diode, striped end`);}
+ else if(p.k==='cap'){occ(p.a[0],p.a[1],`${p.id} capacitor + (long leg)`);occ(p.z[0],p.z[1],`${p.id} capacitor − (striped leg)`);}
+ else ['emitter (E)','base (B)','collector (C)'].forEach((l,i)=>occ(p.a[0],p.a[1]+i,`${p.id} ${l}`));});
+const YR={};for(const r in Y)YR[Y[r]]=r;
+const colOf=x=>Math.round((x-55)/30.5)+1;
+W.forEach(w=>{occ(w.r,w.c,`wire ${w.n}: ${w.to}`);const q=w.p[w.p.length-1];const r2=YR[q[1]];const c2=colOf(q[0]);
+ if(r2&&c2>=1&&c2<=30&&Math.abs(X(c2)-q[0])<1&&!(r2===w.r&&c2===w.c))occ(r2,c2,`wire ${w.n} end`);});
+const TIPS=[];const tip=(title,lines,goId)=>{TIPS.push({title,lines,go:goId});return TIPS.length-1;};
+const holeTip=(r,c)=>{const k=strip(r,c);const head=RN[r]?`The whole rail is joined (${r.endsWith('p')?'+5 V':'GND'}). Sensor + and − leads can use any free hole on it.`:`Holes ${'abcde'.includes(r)?'a–e':'f–j'} of column ${c} are joined inside the breadboard.`;
+ return tip(HN(r,c),[head].concat((OCC[k]||['Nothing is plugged into this group.']).map(t=>'• '+t)));};
+let s='';
+s+='<rect x="20" y="80" width="960" height="400" rx="12" fill="#f3f1ea" stroke="#b9b5a8"/>';
+s+='<rect x="20" y="276" width="960" height="16" fill="#dedad0"/>';
+[[94,'#d7261e'],[139,'#1f5fd6'],[446,'#d7261e'],[469,'#1f5fd6']].forEach(([y,c])=>s+=`<line x1="45" x2="945" y1="${y}" y2="${y}" stroke="${c}" stroke-width="2"/>`);
+for(const r in Y){for(let c=1;c<=30;c++)s+=`<rect class="hole" data-t="${holeTip(r,c)}" data-strip="${strip(r,c)}" x="${X(c)-5}" y="${Y[r]-5}" width="10" height="10" rx="1.5" fill="#3b3b3b" stroke="#f3f1ea" stroke-width="1"/>`;
+ const lab=RN[r]?(r.endsWith('p')?'+':'−'):r;s+=`<text x="34" y="${Y[r]+4}" font-size="${RN[r]?16:12}" font-weight="600" text-anchor="middle" fill="${RN[r]?(r.endsWith('p')?'#d7261e':'#1f5fd6'):'#555'}">${lab}</text>`;}
+for(let c=1;c<=30;c++)if(c===1||c%5===0)s+=`<text x="${X(c)}" y="157" font-size="11" text-anchor="middle" fill="#666">${c}</text>`;
+
+const leg=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8d9196" stroke-width="2.5" stroke-linecap="round"/>`;
+for(const p of P){
+ const ex=p.k==='res'?'No polarity: it goes either way round.':p.k==='di'?(p.z[0]==='bp'?'The striped end (cathode) goes to the + rail.':'The striped end (cathode) points toward the + rail.'):p.k==='cap'?'Long leg (+) in the + rail, striped leg (−) in the − rail.':'Legs E, B, C sit in the three holes shown.';
+ s+=`<g class="bbi" data-t="${tip(`${p.id}: ${p.v}`,[`Holes: ${p.h}`,ex])}">`;
+ if(p.k==='res'){const x1=X(p.a[1]),y1=Y[p.a[0]],x2=X(p.z[1]),y2=Y[p.z[0]];const mx=(x1+x2)/2,my=(y1+y2)/2,ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI;
+  s+=leg(x1,y1,x2,y2)+`<g transform="translate(${mx} ${my}) rotate(${ang})"><rect x="-22" y="-7" width="44" height="14" rx="6" fill="#dcc596" stroke="#8a7650"/>`+p.bands.map((b,i)=>`<rect x="${[-14,-8,-2,11][i]}" y="-7" width="3.5" height="14" fill="${b}"/>`).join('')+'</g>';
+  const vert=Math.abs(x2-x1)<1;s+=`<text x="${vert?mx-14:mx}" y="${vert?my+4:my-12}" font-size="12" font-weight="600" fill="#222" text-anchor="${vert?'end':'middle'}">${p.id}</text>`;}
+ else if(p.k==='di'){const x=X(p.a[1]),y1=Y[p.a[0]],y2=Y[p.z[0]],my=(y1+y2)/2;
+  s+=leg(x,y1,x,y2)+`<rect x="${x-6}" y="${my-14}" width="12" height="28" rx="3" fill="#161616"/><rect x="${x-6}" y="${my+8}" width="12" height="4" fill="#c8c8c8"/><text x="${x-10}" y="${my+4}" font-size="12" font-weight="600" fill="#222" text-anchor="end">${p.id}</text>`;}
+ else if(p.k==='cap'){const x=X(p.a[1]),y1=Y[p.a[0]],y2=Y[p.z[0]],cx=x+15,cy=(y1+y2)/2,r=9;
+  s+=leg(x,y1,cx-7,cy-5)+leg(x,y2,cx-7,cy+5)+`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#2b3a55" stroke="#161e2c" stroke-width="1.2"/><path d="M${cx-r} ${cy} A${r} ${r} 0 0 0 ${cx+r} ${cy} Z" fill="#c9cdd3"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#161e2c" stroke-width="1.2"/><path d="M${cx-3} ${cy-4.5} h6 M${cx} ${cy-7.5} v6" stroke="#fff" stroke-width="1.6"/><path d="M${cx-3} ${cy+4.5} h6" stroke="#2b3a55" stroke-width="1.6"/><text x="${cx+r+3}" y="${cy+4}" font-size="11" font-weight="600" fill="#222">${p.id}</text>`;}
+ else{const c=p.a[1],y=Y[p.a[0]];s+=`<path d="M${X(c)-12} ${y+9} V${y-4} Q${X(c+1)} ${y-22} ${X(c+2)+12} ${y-4} V${y+9} Z" fill="#161616"/><text x="${X(c+1)}" y="${y+5}" font-size="11" font-weight="600" fill="#fff" text-anchor="middle">${p.id}</text>`;
+  ['E','B','C'].forEach((l,i)=>s+=`<text x="${X(c+i)}" y="${y+18}" font-size="9" fill="#222" text-anchor="middle">${l}</text>`);}
+ s+='</g>';
+}
+for(const w of W){const d='M'+w.p.map(q=>q.join(' ')).join(' L');
+ s+=`<g class="bbi" data-t="${tip(`Wire ${w.n} (${NAME[w.col].toLowerCase()})`,[`${hole(w.r,w.c)} → ${w.to}`,'Click to open it in the wire table.'],'w'+w.n)}">`;
+ s+=`<path d="${d}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" pointer-events="stroke"/>`;
+ s+=`<path d="${d}" fill="none" stroke="#2a2a2a" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${COL[w.col]}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
+ s+=`<circle cx="${w.p[0][0]}" cy="${w.p[0][1]}" r="5" fill="${COL[w.col]}" stroke="#222" stroke-width="1.5"/>`;
+ s+=`<circle cx="${w.b[0]}" cy="${w.b[1]}" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="2"/><text x="${w.b[0]}" y="${w.b[1]+4.5}" font-size="12" font-weight="700" text-anchor="middle" fill="currentColor">${w.n}</text></g>`;}
+s+='<text x="500" y="555" font-size="12" text-anchor="middle" fill="currentColor" opacity=".7">to the Arduino and the modules</text>';
+s+='<text x="500" y="20" font-size="12" text-anchor="middle" fill="currentColor" opacity=".7">to the LDR (15), the 9 V battery + (16) and the voltage sensor (18)</text>';
+const svg=document.getElementById('bb');svg.style.color='var(--ink)';svg.innerHTML=s;
+const tipEl=document.createElement('div');tipEl.className='bbtip';tipEl.hidden=true;tipEl.setAttribute('role','tooltip');document.body.appendChild(tipEl);
+let hovEl=null,tapEl=null;
+const clearHov=()=>{if(hovEl){hovEl.classList.remove('hov');hovEl=null;}svg.querySelectorAll('.hl').forEach(h=>h.classList.remove('hl'));};
+const showTip=(el,x,y)=>{const t=TIPS[+el.dataset.t];tipEl.textContent='';const b=document.createElement('b');b.textContent=t.title;tipEl.appendChild(b);
+ t.lines.forEach(l=>{const d=document.createElement('div');d.textContent=l;tipEl.appendChild(d);});tipEl.hidden=false;
+ const w2=tipEl.offsetWidth,h2=tipEl.offsetHeight;let lx=x+14,ly=y+16;if(lx+w2>innerWidth-8)lx=x-w2-14;if(ly+h2>innerHeight-8)ly=y-h2-12;
+ tipEl.style.left=Math.max(8,lx)+'px';tipEl.style.top=Math.max(8,ly)+'px';};
+const hoverOn=(el,x,y)=>{if(el!==hovEl){clearHov();hovEl=el;if(el.classList.contains('hole'))svg.querySelectorAll(`.hole[data-strip="${el.dataset.strip}"]`).forEach(h=>h.classList.add('hl'));else el.classList.add('hov');}showTip(el,x,y);};
+svg.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const el=e.target.closest('[data-t]');if(!el){clearHov();tipEl.hidden=true;return;}hoverOn(el,e.clientX,e.clientY);});
+svg.addEventListener('pointerleave',e=>{if(e.pointerType==='touch')return;clearHov();tipEl.hidden=true;});
+svg.addEventListener('click',e=>{const el=e.target.closest('[data-t]');if(!el){clearHov();tipEl.hidden=true;tapEl=null;return;}
+ const t=TIPS[+el.dataset.t];const touch=e.pointerType==='touch'||(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents);
+ if(touch&&tapEl!==el){tapEl=el;hoverOn(el,e.clientX,e.clientY);return;}
+ if(t.go){clearHov();tipEl.hidden=true;tapEl=null;go(t.go);}});
+addEventListener('scroll',()=>{if(!tipEl.hidden){clearHov();tipEl.hidden=true;tapEl=null;}},{passive:true});
+
+const PB={R1:'crit',R3:'req',D1:'crit'};
+document.getElementById('parts').innerHTML=P.map(p=>`<tr><td><b>${p.id}</b>${PB[p.id]?`<br><a class="rbadge ${PB[p.id]}" href="#resistors">${PB[p.id]==='crit'?'Critical':'Required'}</a>`:''}</td><td>${esc(p.v)}</td><td>${esc(p.h)}</td></tr>`).join('');
+const pinTok=/\b(D1[0-3]|D[2-9]|A[0-5]|VIN|5V)\b/g;
+const pid=t=>String(t).replace(/[^A-Za-z0-9]+/g,'-').replace(/-+$/,'');
+const linkPins=t=>esc(t).replace(pinTok,m=>`<a href="#pin-${m}">${m}</a>`);
+const toks=t=>(String(t).match(pinTok)||[]);
+document.getElementById('wires').innerHTML=W.map(w=>`<tr id="w${w.n}"><td class="n"><span class="num">${w.n}</span></td><td>${sw(w.col)} ${esc(hole(w.r,w.c))}</td><td>${linkPins(w.to)}</td></tr>`).join('');
+document.getElementById('key').innerHTML=Object.entries({red:'+5 V / battery +',black:'GND',orange:'D5 (motors) / IR / water power',white:'LED',green:'Echo / A1',yellow:'Trig / buzzer',blue:'Touch / water signal / motor −',purple:'A2 / tilt',brown:'Button'}).map(([c,t])=>`<li><i style="background:${COL[c]}"></i>${esc(t)}</li>`).join('');
+
+const U=[
+ ['D2','Cancel button pin 2 (COM1); its pin 3 (NO1) goes to top rail −','brown','PIN_BUTTON'],
+ ['D3','Tilt module DO','purple','PIN_TILT'],
+ ['D4','Touch sensor OUT','blue','PIN_TOUCH'],
+ ['D5','Breadboard a3 → R1 → Q1 base (both motors), wire 5. D6 stays free','orange','PIN_VIB_UP'],
+ ['D7','Upper ultrasonic Trig','yellow','PIN_TRIG_UP'],
+ ['D8','Upper ultrasonic Echo','green','PIN_ECHO_UP'],
+ ['D9','LED module S','white','PIN_LED'],
+ ['D10','Lower ultrasonic Trig','yellow','PIN_TRIG_LOW'],
+ ['D11','Lower ultrasonic Echo','green','PIN_ECHO_LOW'],
+ ['D12','IR module OUT','orange','PIN_IR'],
+ ['D13','Buzzer + (long leg)','yellow','PIN_BUZZER'],
+ ['A0','Water sensor S','blue','PIN_WATER'],
+ ['A1','Breadboard a23 (LDR + R3 node), wire 13','green','PIN_LDR'],
+ ['A2','Voltage sensor module S pin (battery voltage ÷ 5): low-battery beep','purple','PIN_BATT'],
+ ['A3','Water sensor + (powered only while it reads)','orange','PIN_WATER_PWR'],
+ ['5V','Bottom rail +, col 1, wire 1. On the battery, the regulator on the Uno feeds the rails through this pin','red','—'],
+ ['GND','Bottom rail −, col 2, wire 2 (battery − arrives on wire 17)','black','—'],
+ ['VIN','9 V battery +, from breadboard g25 (wire 19). Never the 5V pin','red','—'],
+];
+
+const MODS=[
+ ['Upper ultrasonic HC-SR04 (head level)','upper_ultrasonic','Front, just below the handle (~86 cm), tilted up about 15°. Cable ~15 cm.',[['Vcc','Top rail +','red'],['Trig','D7','yellow'],['Echo','D8','green'],['Gnd','Top rail −','black']]],
+ ['Lower ultrasonic (Trig/Rx/SCL version)','lower_ultrasonic','Front, ~30 cm, tilted down about 25°. Cable ~45 cm. Vcc and Gnd go to the top rails, not the bottom ones: the LED module switches its current on and off on the bottom rails, and on those rails this sensor heard a fake obstacle on every reading while the torch was dimmed.',[['Vcc','Top rail +','red'],['Trig','D10','yellow'],['Echo','D11','green'],['Gnd','Top rail −','black']]],
+ ['IR obstacle sensor HW-201','ir_sensor','Front, ~17 cm, tilted down about 30°. Cable ~55 cm.',[['VCC','Bottom rail +','red'],['GND','Bottom rail −','black'],['OUT','D12','orange']]],
+ ['Water sensor','water_sensor','At the tip, front side, bottom edge ~5 mm above the ground. Cable ~70 cm.',[['S','A0','blue'],['+','A3','orange'],['−','Bottom rail −','black']]],
+ ['1 W LED module','led_module','Front, just below the box (~56 cm), tilted down about 20°. Cable ~15 cm. Check on the back that the middle pin is VCC.',[['G','Bottom rail −','black'],['VCC (middle)','Bottom rail +','red'],['S','D9','white']]],
+ ['Touch sensor TTP223','touch_sensor','Top of the handle, front, under the thumb. Cable ~25 cm. In the main sketch: a tap switches the torch (about 0.5 s later, after checking that no more taps follow); 3 quick taps switch the stick off (standby: 1 long low beep, nothing runs or warns) and 3 more switch it on again (2 beeps); hold 2 s for sound or silent mode; hold 5 s for the SOS alarm; a new touch held 1 s cancels a fall warning or alarm. Standby is not a power cut: unclip the battery to switch the stick off completely.',[['VCC','Top rail +','red'],['OUT','D4','blue'],['GND','Top rail −','black']]],
+ ['Cancel button: 6-pin self-locking DPDT, 7×7 mm','push_button','Top of the handle, behind the touch pad. Cable ~25 cm. Use pins 2 and 3 only (one switch of the pair); leave pins 1, 4, 5 and 6 unconnected. It latches: press once to lock it down, press again to release. The main sketch already handles this (see the note below the table).',[['Pin 2 (COM1, middle)','D2','brown'],['Pin 3 (NO1)','Top rail −','black']]],
+ ['Vibration motor 1','vibration_motor','Underside of the grip, front (index finger). Cable ~25 cm. Blue goes to +5 V all the time; red goes to column 8, the collector of transistor Q1, which Arduino D5 switches on through R1 1 kΩ (wire 5 → a3). Both motors share this driver and always run together: double pulses for head level, single pulses for the ground. See the motor drawing in the breadboard section.',[['Red','Breadboard c8 (Q1 collector), wire 7','red'],['Blue','Bottom rail +, col 9, wire 8','blue']]],
+ ['Vibration motor 2','vibration_motor_2','Underside of the grip, rear (little finger). Cable ~25 cm. Blue goes to +5 V all the time; red goes to column 8 next to motor 1 red, so transistor Q1 runs both motors together (Arduino D5 through R1 1 kΩ, wire 5 → a3). See the motor drawing in the breadboard section.',[['Red','Breadboard d8 (Q1 collector, next to motor 1), wire 11','red'],['Blue','Bottom rail +, col 10, wire 12','blue']]],
+ ['Tilt module','tilt_module','Inside the box, on the front wall, tilted 30° so it stays off when the stick is held normally. Run calibration step t with it mounted.',[['VCC','Top rail +','red'],['GND','Top rail −','black'],['DO','D3','purple']]],
+ ['Buzzer','buzzer','On the box lid. Leads ~10 cm.',[['+ (long leg)','D13','yellow'],['−','Top rail −','black']]],
+ ['LDR: 5 mm photoresistor (GL5528 type)','ldr','On the box lid, face up toward the sky: push the two legs through two small holes, slide heat-shrink or tape over each leg so they cannot touch, and solder ~10 cm wires to them inside the box. The legs have no polarity, so either one can be leg 1. Circuit: 5V → LDR → A1 → 10 kΩ → GND. Without the 10 kΩ resistor, A1 has no path to GND and reads near 1023 in any light. Keep the face out of the shadow of the handle, and add a drop of clear hot glue or a clear cap if it will see rain.',[['Leg 1 (either)','5V: top rail +, col 3 (wire 15)','red'],['Leg 2 (the other)','A1, through breadboard column 23: leg in b23 (wire 14), jumper a23 → A1 (wire 13), and a 10 kΩ resistor (R3) from c23 to GND. The resistor is required.','green']]],
+ ['Battery: 9 V alkaline (Duracell Plus, 6LR61)','battery_pack','In the pod on the left side of the stick, with a 9 V snap clip. Its + goes into breadboard column 25 and from there to the Arduino VIN pin (wire 19), and the regulator on the Uno makes the steady 5 V. An alkaline 9 V copes with the start current of the motors; zinc-carbon cells (labelled heavy duty) could not: with 4 of them through diodes the stick reset every time the motors started. Never connect it to the + rails or the 5V pin. To switch the stick off, unclip the battery.',[['+ (red wire)','Breadboard j25 (wire 16), then g25 → Arduino VIN (wire 19), and h25 → voltage sensor VCC (wire 18)','red'],['− (black wire)','Bottom rail −, col 26 (wire 17)','black']]],
+ ['Voltage sensor module (0–25 V)','voltage_sensor','Inside the control box on the rear wall, screw terminal at the top. It measures the battery for the low-battery beep: its own 30 kΩ + 7.5 kΩ resistors divide the voltage by 5, so a fresh 9 V battery (about 9.5 V) gives about 1.9 V at A2. The main sketch beeps once a minute below 7.2 V and 3 times every 20 s below 6.7 V. Leave the GND screw terminal and the middle + pin empty (the + pin is not connected on this module).',[['VCC screw terminal','Battery +: breadboard h25 (wire 18)','red'],['S','A2','purple'],['− (pin)','Top rail −','black']]],
+ ['Power bank board JX-887Y: not used','power_bank','Leave it out of this build: it is made for lithium cells (18650) and takes 4.2 V at most on its battery pads, so it cannot be used with the 9 V battery. The pins on the right are for reference only: they show how it would be connected with two 18650 cells in parallel (3.7 V). The board would sit on the battery pod at the back of the stick, sockets facing back. It charges the cells from its micro-USB socket (any phone charger) and turns their 3.0–4.2 V into a steady 5 V on its USB-A socket. The 5 V comes out through an old USB cable plugged into the 2.1 A socket and cut open: use its red and black wires and tape off the white and green data wires. For that change, also take out the 9 V battery, its snap clip and wire 19 (VIN), run the + of the cells to the VCC screw of the voltage sensor, and set the battery warning to about 3.5 V (low) and 3.3 V (empty). Never put the two cells in series: 7.4 V would damage the board.',[['B+','+ of both 18650 cells (joined), soldered to the pad','red'],['B−','− of both 18650 cells (joined), soldered to the pad','black'],['USB-A out +','Red wire of the cut USB cable → power switch → bottom rail +','red'],['USB-A out −','Black wire of the cut USB cable → bottom rail −','black']]],
+];
+const UNUSED=new Set([14]);   /* parts shown for reference only: no ticks, not counted */
+const MRES={7:['crit','Needs R1 1 kΩ + diode D1'],8:['crit','Shares R1 + diode D1 with motor 1'],11:['req','Needs R3 10 kΩ to GND'],12:['crit','9 V to VIN only, never to the rails'],13:['req','Battery + into its screw terminal'],14:['crit','Not used with the 9 V battery']};
+document.getElementById('mods').innerHTML=MODS.map(([m,img,where,pins],mi)=>pins.map((p,i)=>`<tr id="m${mi}-${i}" data-g="m${mi}">${i===0?`<td rowspan="${pins.length}" id="mh${mi}" data-l="Module"><b>${esc(m)}</b>${MRES[mi]?`<br><a class="rbadge ${MRES[mi][0]}" href="#resistors">${MRES[mi][1]}</a>`:''}<span class="modok" aria-hidden="true">✓ done</span>${UNUSED.has(mi)?'<span class="modall">Reference only: not wired</span>':`<label class="modall"><input type="checkbox" data-all="${mi}" aria-label="${esc(m)}: all pins connected"> All wired <b id="mc${mi}">0/${pins.length}</b></label>`}<button type="button" class="v3dbtn" data-v3d="${mi}">View in 3D</button><img class="pic" src="component_pics/${img}.png" alt="${esc(m)}" width="480" height="360" loading="lazy"></td><td rowspan="${pins.length}" data-l="Mount">${esc(where)}</td>`:''}${UNUSED.has(mi)?'<td class="chk" data-l="Done">—</td>':`<td class="chk" data-l="Done"><label><input type="checkbox" data-k="m${mi}-${i}" aria-label="${esc(m)}: ${esc(p[0])} connected"></label></td>`}<td class="n" data-l="Pin">${esc(p[0])}</td><td data-l="Connects to">${linkPins(p[1])}</td><td class="n" data-l="Wire">${sw(p[2])}</td></tr>`).join('')).join('');
+
+/* pin -> places it is wired (module rows first, then breadboard wires) */
+const TARGET={};const ENTRIES=[];
+const addT=(pin,id)=>{(TARGET[pin]=TARGET[pin]||[]).includes(id)||TARGET[pin].push(id)};
+MODS.forEach(([m,img,where,pins],mi)=>pins.forEach((p,i)=>{const t=toks(p[1]);if(!UNUSED.has(mi))t.forEach(k=>addT(k,`m${mi}-${i}`));
+ ENTRIES.push({id:`m${mi}-${i}`,kind:'Module',title:m,sub:`${p[0]} → ${p[1]}`,pins:t,hay:`${m} ${p[0]} ${p[1]} ${where}`.toLowerCase()});}));
+const EXTRA={D5:['m7-0','m8-0','w5'],A1:['m11-1','w13'],A2:['m13-1'],'5V':['w1','w16'],GND:['w2','w17']};
+for(const k in EXTRA){const a=(TARGET[k]=TARGET[k]||[]);EXTRA[k].slice().reverse().forEach(id=>{const i=a.indexOf(id);if(i>=0)a.splice(i,1);a.unshift(id);});}
+W.forEach(w=>{const t=toks(w.to);t.forEach(k=>addT(k,'w'+w.n));ENTRIES.push({id:'w'+w.n,kind:'Breadboard wire',title:`Wire ${w.n}`,sub:`${hole(w.r,w.c)} → ${w.to}`,pins:t,hay:`wire ${w.n} ${hole(w.r,w.c)} ${w.to}`.toLowerCase()});});
+U.forEach(r=>ENTRIES.push({id:'pin-'+pid(r[0]),kind:'Arduino pin',title:`Arduino ${r[0]}`,sub:r[1],pins:[r[0]],hay:`${r[0]} ${r[1]} ${r[3]}`.toLowerCase()}));
+document.getElementById('uno').innerHTML=U.map(r=>{const tg=(TARGET[r[0]]||[])[0];const nm=esc(r[0]);
+ return `<tr id="pin-${pid(r[0])}"><td class="n"><b>${tg?`<a href="#${tg}" title="Go to the wiring">${nm}</a>`:nm}</b></td><td>${esc(r[1])}</td><td class="n">${sw(r[2])}</td><td><code>${esc(r[3])}</code></td></tr>`;}).join('');
+
+/* per-connection done ticks (saved in this browser) */
+const CK='smartstick-wiring-conns';let conn={};try{conn=JSON.parse(localStorage.getItem(CK)||'{}')}catch(e){conn={}}
+const TOTALC=MODS.reduce((a,m,mi)=>a+(UNUSED.has(mi)?0:m[3].length),0);
+function updConn(){let n=0;MODS.forEach((m,mi)=>{if(UNUSED.has(mi))return;let k=0;m[3].forEach((_,i)=>{const id=`m${mi}-${i}`,on=!!conn[id];
+  const cb=document.querySelector(`input[data-k="${id}"]`);cb.checked=on;document.getElementById(id).classList.toggle('wired',on);if(on){k++;n++;}});
+  document.getElementById('mc'+mi).textContent=`${k}/${m[3].length}`;const all=document.querySelector(`input[data-all="${mi}"]`);
+  all.checked=k===m[3].length;all.indeterminate=k>0&&k<m[3].length;document.getElementById('mh'+mi).classList.toggle('mdone',k===m[3].length);});
+ document.getElementById('mbar').style.width=(n/TOTALC*100)+'%';
+ document.getElementById('mtxt').textContent=`${n} of ${TOTALC} connections done`;
+ try{localStorage.setItem(CK,JSON.stringify(conn))}catch(e){}}
+document.getElementById('modtable').addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.k){conn[t.dataset.k]=t.checked;}
+ else if(t.dataset.all!==undefined){const mi=+t.dataset.all;MODS[mi][3].forEach((_,i)=>conn[`m${mi}-${i}`]=t.checked);}
+ updConn();});
+document.getElementById('mreset').addEventListener('click',()=>{conn={};updConn();});
+updConn();
+
+/* Save connected / not connected list as a .txt file */
+if(window.claude&&claude.use)claude.use('downloads').catch(()=>null);
+const p2=n=>String(n).padStart(2,'0');
+function statusText(){const d=new Date();const when=`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+ const yes=[],no=[];let n=0;
+ MODS.forEach((m,mi)=>{if(UNUSED.has(mi))return;const a=[],b=[];m[3].forEach((pn,i)=>{const line=`    ${pn[0].padEnd(13)} -> ${pn[1]}  (${NAME[pn[2]]} wire)`;(conn[`m${mi}-${i}`]?a:b).push(line);});
+  n+=a.length;if(a.length)yes.push(`  ${m[0]}  [${a.length}/${m[3].length}]`,...a,'');if(b.length)no.push(`  ${m[0]}  [${b.length} left]`,...b,'');});
+ return ['SMART STICK - WIRING STATUS',`Saved: ${when}`,`Progress: ${n} of ${TOTALC} connections done`,'',
+  `CONNECTED (${n})`,'',...(yes.length?yes:['  (none yet)','']),`NOT CONNECTED (${TOTALC-n})`,'',...(no.length?no:['  (none - everything is wired)',''])].join('\r\n');}
+document.getElementById('msave').addEventListener('click',async()=>{
+ const msg=document.getElementById('msavemsg');const txt=statusText();const d=new Date();
+ const name=`smart-stick-wiring-status-${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}.txt`;
+ const inClaude=!!(window.claude&&claude.use);
+ if(!inClaude){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();a.remove();msg.textContent='Saved '+name;return;}
+ const D=await claude.use('downloads').catch(()=>null);
+ const copyInstead=async why=>{try{await navigator.clipboard.writeText(txt);msg.textContent=why+' The list was copied instead: paste it into Notepad and save it as a .txt file.';}catch(e){msg.textContent=why+' Open this page in a browser on a computer to save the file.';}};
+ if(!D){await copyInstead('Saving files is not available in this view.');return;}
+ try{await D.save({filename:name,data:txt});msg.textContent='Saved '+name;}
+ catch(e){const c=e&&e.code;
+  if(c==='declined')msg.textContent='Not saved.';
+  else if(c==='rate_limited')msg.textContent='A save prompt is already open. Try again in a moment.';
+  else await copyInstead('The file could not be saved here.');}
+});
+
+/* jump + highlight */
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+function go(id,setHash=true){const el=document.getElementById(id);if(!el)return false;
+ document.querySelectorAll('tr.hit').forEach(r=>r.classList.remove('hit','focus'));
+ const g=el.dataset.g;(g?document.querySelectorAll(`tr[data-g="${g}"]`):[el]).forEach(r=>r.classList.add('hit'));
+ el.classList.add('focus');el.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});
+ if(setHash){try{history.replaceState(null,'','#'+id)}catch(e){}}
+ clearTimeout(go.t);go.t=setTimeout(()=>document.querySelectorAll('tr.hit').forEach(r=>r.classList.remove('hit','focus')),4000);return true;}
+const JUMP=/^(m\d+-\d+|pin-[A-Za-z0-9-]+|w\d+)$/;
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"],button[data-go]');if(!a)return;
+ const id=a.dataset.go||a.getAttribute('href').slice(1);if(JUMP.test(id)){e.preventDefault();go(id);}});
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(JUMP.test(id))go(id,false);});
+
+/* search */
+const q=document.getElementById('q'),res=document.getElementById('res'),cnt=document.getElementById('count'),chips=document.getElementById('chips');
+chips.innerHTML=U.filter(r=>r[0]!=='GND (2nd)').map(r=>`<button type="button" data-pin="${esc(r[0])}" aria-pressed="false">${esc(r[0])}</button>`).join('');
+function search(raw){const s0=raw.trim().toLowerCase();
+ chips.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pin.toLowerCase()===s0||(/^\d+$/.test(s0)&&b.dataset.pin.toLowerCase()==='d'+s0))));
+ if(!s0){res.innerHTML='';cnt.textContent='';return[];}
+ const pinQ=/^\d+$/.test(s0)?'d'+s0:s0;
+ const isPin=/^(d\d{1,2}|a\d|5v|vin)$/.test(pinQ);
+ let hits=isPin?ENTRIES.filter(e=>e.pins.some(p=>p.toLowerCase()===pinQ)):ENTRIES.filter(e=>e.hay.includes(s0));
+ const order={'Module':0,'Breadboard wire':1,'Arduino pin':2};hits.sort((a,b)=>order[a.kind]-order[b.kind]);
+ cnt.textContent=hits.length?`${hits.length} match${hits.length>1?'es':''} for "${raw.trim()}"`:`Nothing matches "${raw.trim()}". Pins in use: D2–D5, D7–D13, A0–A3, 5V, GND.`;
+ res.innerHTML=hits.slice(0,24).map(h=>`<li><button type="button" data-go="${h.id}"><span class="kind">${esc(h.kind)}</span><b>${esc(h.title)}</b><span>${esc(h.sub)}</span></button></li>`).join('');
+ return hits;}
+q.addEventListener('input',()=>search(q.value));
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const h=search(q.value);if(h[0]){e.preventDefault();go(h[0].id);}}});
+chips.addEventListener('click',e=>{const b=e.target.closest('button[data-pin]');if(!b)return;const pin=b.dataset.pin;q.value=pin;search(pin);
+ const tg=(TARGET[pin]||[])[0];go(tg||'pin-'+pid(pin));});
+{const h=location.hash.slice(1);if(JUMP.test(h))setTimeout(()=>go(h,false),300);}
+
+const STEPS=[
+ ['Prepare the box','Mount the Uno and the breadboard in the box. Leave the 9 V battery unclipped. If the red or blue stripe on your breadboard has a gap in the middle, that rail is split: bridge the halves with a short wire.','Nothing to test yet.'],
+ ['Power rails: wires 1–4','Arduino 5V to bottom rail + (col 1), GND to bottom rail − (col 2), then join bottom + to top + (col 30) and bottom − to top − (col 29). Fit the supply capacitors on the bottom rails: C1 470 µF at col 11 and C2 100 µF at col 20, long leg in +, striped leg in −.','Plug in USB: the Uno power LED lights and stays on (if it goes out, + and − are shorted). With a multimeter, + to − on both rails reads <b>about 5 V</b>.'],
+ ['Motor driver and both motors: R1, Q1, D1, wires 5–8, 11, 12','R1 c3–c7, Q1 (2N2222, flat side facing you) in e6/e7/e8, D1 from b8 to the + rail (stripe on +), wire 6 from b6 to the − rail. Then D5 to a3. Motor 1: red lead to c8, blue lead to bottom rail + col 9. Motor 2: red lead to d8, blue lead to bottom rail + col 10.','Upload the calibration sketch and type <b>o</b>: both motors run for 1 s. If they hum without turning, turn the transistor round.'],
+ ['LED torch and buzzer','LED: G to −, middle VCC to +, S to D9. Buzzer: long leg to D13, the other leg to top rail −.','Upload the calibration sketch and type <b>o</b>: both motors run for 1 s, then after a 1 s pause (D6, nothing on it) the LED lights for 1 s and the buzzer beeps. If the buzzer only clicks, it is a passive buzzer: set <code>PASSIVE_BUZZER = true</code> in both sketches.'],
+ ['Both ultrasonic sensors','Both take power from the top rails. Upper: Vcc top +, Trig D7, Echo D8, Gnd top −. Lower: Vcc top +, Trig D10, Echo D11, Gnd top −. Keep them off the bottom rails, which carry the LED module current.','Type <b>m</b> and move a hand in front of each sensor: <b>Up</b> and <b>Low</b> change in cm (999 means nothing in range).'],
+ ['IR sensor and water sensor','IR: VCC +, GND −, OUT D12. Water: S A0, + A3, − to the − rail.','Type <b>m</b>: IR shows <b>HIT</b> near a hand (turn its blue pot to adjust), and Water rises when you touch the traces with a wet finger.'],
+ ['Touch, button and tilt','Touch: VCC +, OUT D4, GND −. Button: pin 2 (COM1) to D2, pin 3 (NO1) to −. Tilt: VCC +, GND −, DO D3.','Type <b>m</b>: Touch shows 1 when touched, Btn switches between <b>PRESSED</b> and <b>-</b> on each press (it latches), and Tilt changes when you lay the stick flat.'],
+ ['LDR: R3, wires 13–15','R3 from c23 to bottom rail −. A1 to a23. LDR (either leg) to top rail + (col 3), the other leg to b23. The LDR has no polarity.','Type <b>m</b>: the LDR value falls when you cover it with your hand. With the 10 kΩ resistor, a GL5528 typically reads about 700–900 in a lit room and drops to about 100–200 when covered. Step <b>l</b> sets the exact torch thresholds.'],
+ ['Battery (9 V on VIN) and voltage sensor','Red wire of the 9 V snap clip to j25 (wire 16), black wire to bottom rail − col 26 (wire 17). Jumper from g25 to the Arduino VIN pin (wire 19). Voltage sensor: h25 to its VCC screw terminal (wire 18), S to A2, − to top rail −. No diodes in column 25, and nothing from column 25 into the + rails: the 9 V goes only to VIN.','Clip the battery on: the stick beeps twice. Hold a hand in front of the sensors: the motors buzz and the stick keeps running. USB may stay plugged in: the Serial Monitor then shows <b>Batt</b>, about 9 V with a fresh battery.'],
+ ['Calibrate and upload the main sketch','Run <b>w</b> and <b>t</b> (and <b>l</b> once the LDR is wired) in one session, then <b>p</b>, and paste the printed lines into the SETTINGS section of the main sketch. Leave out the BATT_SCALE line: the main sketch measures the battery its own way.','Upload the main sketch: the stick beeps twice when it is ready.'],
+ ['Secure everything','Hot-glue the module headers, zip-tie the cables to the stick every 10–15 cm, leave slack at the box entry, and close the lid.','Walk a test route: a head-level obstacle gives double pulses, a ground obstacle single pulses (faster as you get closer), a step at the tip continuous vibration, and a puddle three quick beeps.'],
+];
+/* v3: the motors are driven from D5 (11 steps). Ticks saved by older versions are carried over once:
+   v1 (12 steps): step 3 was this same D5 driver, step 4 the D6 driver (gone).
+   v2 (12 steps): steps 3 and 4 were the shared D6 driver (gone: the new step 3 starts unticked). */
+const KEY='smartstick-wiring-steps-v3';
+let done={};try{done=JSON.parse(localStorage.getItem(KEY)||'null');
+ if(!done){done={};
+  const v2=JSON.parse(localStorage.getItem('smartstick-wiring-steps-v2')||'null');
+  const old=v2||JSON.parse(localStorage.getItem('smartstick-wiring-steps')||'{}');
+  for(const i in old)if(old[i]){const n=+i;
+   if(n<2)done[n]=true;else if(n===2){if(!v2)done[2]=true;}else if(n>3)done[n-1]=true;}}}catch(e){done={}}
+const list=document.getElementById('steplist');
+list.innerHTML=STEPS.map((st,i)=>`<li class="step" id="st${i}"><input type="checkbox" id="cb${i}" aria-labelledby="sh${i}"><div><h3 id="sh${i}">${i+1}. ${st[0]}</h3><p>${st[1]}</p><p class="test"><b>Test:</b> ${st[2]}</p></div></li>`).join('');
+const upd=()=>{let n=0;STEPS.forEach((_,i)=>{const on=!!done[i];document.getElementById('cb'+i).checked=on;document.getElementById('st'+i).classList.toggle('done',on);if(on)n++;});
+ document.getElementById('barfill').style.width=(n/STEPS.length*100)+'%';document.getElementById('progtxt').textContent=`${n} of ${STEPS.length} done`;
+ try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+list.addEventListener('change',e=>{const i=e.target.id.slice(2);done[i]=e.target.checked;upd();});
+document.getElementById('reset').addEventListener('click',()=>{done={};upd();});
+upd();
+window.SS={go,MODS};
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+{
+const box=document.getElementById('v3d'),st=document.getElementById('v3dstat'),tip=document.getElementById('v3dtip');
+const sel=document.getElementById('v3dsel'),openBtn=document.getElementById('vopen');
+const RMq=matchMedia('(prefers-reduced-motion: reduce)');
+const MODS=window.SS?SS.MODS:[];
+const NAMES={uno:'Arduino Uno',bb:'Breadboard (motor driver, capacitors, LDR resistor)'};MODS.forEach((m,i)=>NAMES[i]=m[0]);
+const ROOT={Ultrasonic_Upper_HeadLevel:0,Ultrasonic_Lower_GroundLevel:1,IR_Obstacle_HW201:2,Water_Sensor:3,LED_Torch_Module:4,Touch_TTP223:5,Cancel_PushButton:6,Vibration_Motor_1_Head:7,Vibration_Motor_2_Ground:8,Tilt_Module:9,Buzzer:10,LDR_Sensor:11,Voltage_Sensor_Module:13,Power_Bank_Board:14,Arduino_Uno:'uno',Breadboard_Half:'bb'};
+const PFX=[[/^W_UpperUS/,0],[/^W_Ultrasonic_Lower/,1],[/^W_IR_/,2],[/^W_Water/,3],[/^W_LED/,4],[/^W_Touch/,5],[/^W_Button/,6],[/^W_Motor_M1/,7],[/^W_Motor_M2/,8],[/^W_Tilt/,9],[/^W_Buzzer/,10],[/^W_LDR/,11],[/^(W_Batt|Battery_|BattPod_|Power_Switch)/,12],[/^W_VSense/,13],[/^W_Boost/,14],[/^(J_|R\d_|Q\d_|D\d_|C\d_)/,'bb']];
+const keyOf=o=>{for(let p=o;p;p=p.parent){const n=p.name||'';if(Object.prototype.hasOwnProperty.call(ROOT,n))return ROOT[n];for(const [re,k] of PFX)if(re.test(n))return k;}return null;};
+const jump=k=>{if(typeof k==='number'&&window.SS)SS.go(`m${k}-0`);else document.getElementById(k==='uno'?'pins':'breadboard').scrollIntoView({behavior:RMq.matches?'auto':'smooth'});};
+const keys=[...MODS.map((_,i)=>i),'uno','bb'];
+sel.innerHTML+=keys.map(k=>`<option value="${k}">${NAMES[k].replace(/&/g,'&amp;').replace(/</g,'&lt;')}</option>`).join('');
+
+if(!window.THREE||!THREE.GLTFLoader||!THREE.OrbitControls){st.textContent='The 3D viewer could not load its library (it needs an internet connection). Everything else on this page still works.';}
+else{
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;
+box.prepend(R.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(32,1,0.004,20);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.dampingFactor=0.09;ctl.minDistance=0.035;ctl.maxDistance=3.5;ctl.autoRotateSpeed=1.4;ctl.zoomSpeed=1.1;
+scene.add(new THREE.HemisphereLight(0xffffff,0x7d848a,1.05));
+const d1=new THREE.DirectionalLight(0xffffff,1.5);d1.position.set(1.2,2.4,-1.8);scene.add(d1);
+const d2=new THREE.DirectionalLight(0xffffff,0.55);d2.position.set(-1.6,1.2,1.4);scene.add(d2);
+const HOME={t:new THREE.Vector3(0.01,0.5,0),p:new THREE.Vector3(0.75,0.78,-1.3)};
+cam.position.copy(HOME.p);ctl.target.copy(HOME.t);
+const fit=()=>{const w=box.clientWidth,h=box.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();};
+const ro3=new ResizeObserver(fit);ro3.observe(box);fit();
+
+const groups={},pick=[];let cover=null,anim=null,hoverK=null,selK=null;
+const HL=new Map();
+const hlMat=m=>{if(Array.isArray(m))return m.map(hlMat);let c=HL.get(m);if(!c){c=m.clone();if(c.emissive){c.emissive=new THREE.Color(0x00c2cc);c.emissiveIntensity=0.6;}HL.set(m,c);}return c;};
+const paint=()=>{for(const k in groups){const on=String(k)===String(hoverK)||String(k)===String(selK);groups[k].forEach(o=>o.material=on?hlMat(o.userData.m0):o.userData.m0);}};
+const setSpin=on=>{ctl.autoRotate=on;document.getElementById('vspin').setAttribute('aria-pressed',String(on));};
+const tween=(toT,toP,ms=650)=>{anim={fT:ctl.target.clone(),fP:cam.position.clone(),toT,toP,t0:performance.now(),ms:RMq.matches?0:ms};};
+const focusKey=k=>{const g=groups[k];if(!g||!g.length)return;const b=new THREE.Box3();const body=g.filter(o=>!o.userData.wire);(body.length?body:g).forEach(o=>b.expandByObject(o));
+ const c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3()).length();
+ const hz=Math.hypot(c.x,c.z);const dir=hz>0.008?new THREE.Vector3(c.x/hz,0.55,c.z/hz).normalize():cam.position.clone().sub(ctl.target).normalize();const dist=Math.min(Math.max(size*2.4,0.09),1.2);
+ setSpin(false);tween(c,c.clone().add(dir.multiplyScalar(dist)));selK=k;paint();sel.value=String(k);openBtn.disabled=false;};
+const zoom=f=>{const off=cam.position.clone().sub(ctl.target).multiplyScalar(f);const L=Math.min(Math.max(off.length(),ctl.minDistance),ctl.maxDistance);off.setLength(L);tween(ctl.target.clone(),ctl.target.clone().add(off),250);};
+document.getElementById('vzi').onclick=()=>zoom(0.7);
+document.getElementById('vzo').onclick=()=>zoom(1.4);
+document.getElementById('vrs').onclick=()=>{selK=null;paint();sel.value='';openBtn.disabled=true;tween(HOME.t.clone(),HOME.p.clone());};
+document.getElementById('vspin').onclick=()=>setSpin(!ctl.autoRotate);
+document.getElementById('vcov').onclick=e=>{if(!cover)return;cover.visible=!cover.visible;e.currentTarget.setAttribute('aria-pressed',String(cover.visible));};
+sel.onchange=()=>{const v=sel.value;if(v==='')return;focusKey(/^\d+$/.test(v)?+v:v);};
+openBtn.onclick=()=>{if(selK!==null)jump(selK);};
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-v3d]');if(!b)return;const k=+b.dataset.v3d;
+ document.getElementById('model').scrollIntoView({behavior:RMq.matches?'auto':'smooth'});focusKey(k);});
+
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+const hitKey=e=>{const r=R.domElement.getBoundingClientRect();ndc.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+ ray.setFromCamera(ndc,cam);const h=ray.intersectObjects(pick,false).find(x=>x.object.visible);return h?h.object.userData.key:null;};
+let down=null;
+R.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()};setSpin(false);anim=null;});
+R.domElement.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)return;const k=hitKey(e);
+ if(String(k)!==String(hoverK)){hoverK=k;paint();}box.classList.toggle('pointing',k!==null);
+ if(k===null){tip.hidden=true;return;}const r=box.getBoundingClientRect();
+ tip.innerHTML=`<b>${NAMES[k].replace(/&/g,'&amp;').replace(/</g,'&lt;')}</b><small>Click to open its wiring</small>`;tip.hidden=false;
+ tip.style.left=Math.min(e.clientX-r.left+14,r.width-270)+'px';tip.style.top=(e.clientY-r.top+16)+'px';});
+R.domElement.addEventListener('pointerleave',()=>{hoverK=null;paint();tip.hidden=true;box.classList.remove('pointing');});
+R.domElement.addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y),dt=performance.now()-down.t;down=null;
+ if(moved>6||dt>600)return;const k=hitKey(e);if(k===null)return;selK=k;paint();sel.value=String(k);openBtn.disabled=false;tip.hidden=true;jump(k);});
+
+const loop=now=>{if(anim){let k=anim.ms?Math.min(1,(now-anim.t0)/anim.ms):1;k=k<.5?2*k*k:1-((-2*k+2)**2)/2;
+ ctl.target.lerpVectors(anim.fT,anim.toT,k);cam.position.lerpVectors(anim.fP,anim.toP,k);if(k>=1)anim=null;}
+ ctl.update();R.render(scene,cam);requestAnimationFrame(loop);};
+requestAnimationFrame(loop);
+
+const build=buf=>new THREE.GLTFLoader().parse(buf,'',g=>{scene.add(g.scene);
+ g.scene.traverse(o=>{if(!o.isMesh)return;o.userData.m0=o.material;
+  if(/^Box_Cover_Acrylic/.test(o.name)||/^Box_Cover_Acrylic/.test(o.parent&&o.parent.name||'')){cover=o;[].concat(o.material).forEach(m=>{m.depthWrite=false;m.transparent=true;m.opacity=Math.min(m.opacity,0.18);});return;}
+  pick.push(o);o.userData.wire=/^(W_|J_)|_Leg\d/.test(o.name+' '+(o.parent&&o.parent.name||''));const k=keyOf(o);o.userData.key=k;if(k!==null)(groups[k]=groups[k]||[]).push(o);});
+ st.textContent='';if(!RMq.matches)setSpin(true);
+ {const h=location.hash.slice(1);const m=/^v3d-(\d+)$/.exec(h);if(m)focusKey(+m[1]);}
+},err=>{st.textContent='The 3D model file could not be read.';});
+/* The model ships as a script file (base64 GLB): a <script> loads in Claude's sandboxed frame where fetch() of the page's own files is blocked. */
+st.textContent='Loading 3D model (about 3.6 MB)…';
+const sc=document.createElement('script');sc.src='model/stick_model.js';
+sc.onload=()=>{try{const raw=atob(window.STICK_MODEL_GLB||'');if(!raw.length)throw new Error('empty file');
+  const bin=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bin[i]=raw.charCodeAt(i);window.STICK_MODEL_GLB=null;
+  st.textContent='Building 3D model…';setTimeout(()=>{try{build(bin.buffer)}catch(e){st.textContent='The 3D model could not be built ('+e.message+').';}},30);}
+ catch(e){st.textContent='The 3D model file could not be read ('+e.message+').';}};
+sc.onerror=()=>{st.textContent='The 3D model file could not be loaded. Reload the page to try again.';};
+document.body.appendChild(sc);
+}
+}
+</script>
+</body>
+</html>
